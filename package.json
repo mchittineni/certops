@@ -58,7 +58,7 @@
   "devDependencies": {
     "@huggingface/hub": "2.18.1",
     "c8": "^12.0.0",
-    "simple-icons": "^16.39.0",
-    "vite": "^8.4.1"
+    "simple-icons": "^16.40.0",
+    "vite": "^8.4.2"
   }
 }
