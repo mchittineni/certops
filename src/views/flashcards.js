@@ -35,7 +35,7 @@ export function renderFlashcards(state, content) {
 
       <div class="quiz-progress">${`<div class="quiz-progress-fill" style="width:${progress}%"></div>`}</div>
 
-      <div class="flashcard ${cards.revealed ? 'revealed' : ''}" data-action="flip-card" role="button" tabindex="0" aria-label="Flip card">
+      <div class="flashcard ${cards.revealed ? 'revealed' : ''}" data-action="flip-card" data-focus-target role="button" tabindex="0" aria-label="Flip card">
         <div class="flashcard-inner">
           <div class="flashcard-face flashcard-front">
             <div class="flashcard-meta">

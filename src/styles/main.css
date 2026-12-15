@@ -638,6 +638,29 @@ button {
   border-color: var(--accent-red) !important;
 }
 
+/* The native input is hidden from view, so the whole row shows its focus ring. */
+.question-answers { border: 0; min-width: 0; }
+.question-answers .question-prompt,
+.question-answers .multi-hint { display: block; }
+.question-answers .multi-hint { margin: -0.75rem 0 1.25rem; }
+.option-input,
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.option-item:has(.option-input:focus-visible) {
+  outline: 3px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Focus lands here by script after a page or question change, not by tabbing. */
+.main-content:focus { outline: none; }
+.quiz-counter { scroll-margin-top: 110px; }
+
 .option-badge {
   width: 28px;
   height: 28px;

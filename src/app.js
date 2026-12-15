@@ -9,11 +9,11 @@ import {
 import { orderForStudy, recordReview, resetDeck, deckStats } from './lib/srs.js';
 import { pickDailyCertIds, buildDailyQuestions, recordDailyResult, DAILY_SIZE } from './lib/daily.js';
 import { quizPool } from './lib/content-quality.js';
-import { captureFocus, restoreFocus } from './lib/focus.js';
+import { captureFocus, restoreFocus, focusTarget, announce } from './lib/focus.js';
 import { recordAttempt, clearHistory } from './lib/progress.js';
 import { renderHome } from './views/home.js';
 import { renderCertModule } from './views/cert.js';
-import { renderQuiz, showsFeedback, isLinear } from './views/quiz.js';
+import { renderQuiz, showsFeedback, isLinear, verdict } from './views/quiz.js';
 import { renderResults, scoreSession } from './views/results.js';
 import { renderFlashcards } from './views/flashcards.js';
 import { renderBank } from './views/bank.js';
@@ -67,15 +67,23 @@ function navbar() {
   `;
 }
 
+/** The question on screen after the last render, so a change of question can be noticed. */
+let shownQuestionId = null;
+
 function render() {
   const app = document.getElementById('app');
   const scrollTop = state.view === 'bank' ? window.scrollY : 0;
   const focus = captureFocus(app);
+  const questionId = state.view === 'quiz' && !state.loading ? state.quiz.questions[state.quiz.currentIndex]?.id : null;
+  const newQuestion = Boolean(questionId) && questionId !== shownQuestionId;
+  shownQuestionId = questionId;
 
-  app.innerHTML = `${navbar()}<main class="main-content">${viewContent()}</main>`;
+  app.innerHTML = `${navbar()}<main class="main-content" tabindex="-1">${viewContent()}</main>`;
   if (state.view === 'bank') window.scrollTo(0, scrollTop);
 
-  restoreFocus(app, focus);
+  // A new question takes focus even from the Next button, so it is read from the top.
+  if (newQuestion) focusTarget(app, { selector: '[data-question-heading]' });
+  else if (focus && !restoreFocus(app, focus)) focusTarget(app, { scroll: Boolean(focus.key) });
 }
 
 /* ------------------------------------------------------------- quiz engine */
@@ -383,6 +391,18 @@ async function openBank(certId) {
   if (await ensureContent(target)) render();
 }
 
+/** Choose an option, or clear it when several may be chosen. Used by the inputs and the A-F keys. */
+function toggleOption(optId) {
+  const quiz = state.quiz;
+  const q = quiz.questions[quiz.currentIndex];
+  if (!q || quiz.locked.has(q.id) || quiz.revealed.has(q.id)) return;
+  const current = quiz.answers[q.id] || [];
+  quiz.answers[q.id] = q.type === 'multiple'
+    ? (current.includes(optId) ? current.filter(id => id !== optId) : [...current, optId])
+    : [optId];
+  render();
+}
+
 /* ------------------------------------------------------------------ actions */
 
 const actions = {
@@ -422,17 +442,6 @@ const actions = {
   'set-quiz-difficulty': el => { state.quiz.difficulty = el.dataset.difficulty; render(); },
   'start-quiz': el => startQuiz(el.dataset.mode),
 
-  'toggle-option': el => {
-    const quiz = state.quiz;
-    const q = quiz.questions[quiz.currentIndex];
-    if (!q || quiz.locked.has(q.id) || quiz.revealed.has(q.id)) return;
-    const optId = el.dataset.optionId;
-    const current = quiz.answers[q.id] || [];
-    quiz.answers[q.id] = q.type === 'multiple'
-      ? (current.includes(optId) ? current.filter(id => id !== optId) : [...current, optId])
-      : [optId];
-    render();
-  },
   'check-answer': () => {
     const quiz = state.quiz;
     const q = quiz.questions[quiz.currentIndex];
@@ -443,6 +452,7 @@ const actions = {
       quiz.results[quiz.currentIndex] = isCorrect(q, quiz.answers[q.id]);
     }
     render();
+    announce(verdict(q, quiz.answers[q.id]));
   },
   'next-question': () => advance(),
   'prev-question': () => {
@@ -520,6 +530,7 @@ document.getElementById('app').addEventListener('click', event => {
 
 document.getElementById('app').addEventListener('change', event => {
   if (event.target.dataset.role === 'bank-cert') openBank(event.target.value);
+  if (event.target.dataset.role === 'quiz-option') toggleOption(event.target.value);
 });
 
 document.getElementById('app').addEventListener('input', event => {
@@ -537,7 +548,8 @@ document.getElementById('app').addEventListener('input', event => {
 document.addEventListener('keydown', event => {
   // Leave browser shortcuts alone: Cmd/Ctrl+C must copy, not answer C.
   if (event.metaKey || event.ctrlKey || event.altKey) return;
-  if (event.target.matches('input, textarea, select')) return;
+  const onOption = event.target.matches('[data-role="quiz-option"]');
+  if (!onOption && event.target.matches('input, textarea, select')) return;
 
   if (state.view === 'flashcards' && state.cards.deck.length && !state.cards.finished) {
     const activates = event.code === 'Space' || event.key === 'Enter';
@@ -554,9 +566,11 @@ document.addEventListener('keydown', event => {
     if (!q) return;
     const key = event.key.toUpperCase();
     if (q.options.some(o => o.id === key)) {
-      actions['toggle-option']({ dataset: { optionId: key } });
+      toggleOption(key);
       return;
     }
+    // Arrow keys move between radio buttons, so they must not change question there.
+    if (onOption && event.target.type === 'radio') return;
     if (event.key === 'ArrowRight') {
       if (showsFeedback(quiz) && !quiz.revealed.has(q.id)) actions['check-answer']();
       else if (quiz.currentIndex < quiz.plannedCount - 1) advance();
