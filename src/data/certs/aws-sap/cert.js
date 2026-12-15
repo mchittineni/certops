@@ -1,5 +1,5 @@
 /**
- * AWS Certified Solutions Architect - Professional (SAP-C02) — exam blueprint.
+ * AWS Certified Solutions Architect - Professional (SAP-C03) — exam blueprint.
  *
  * Everything about this certification lives in this folder: the blueprint here,
  * question packs in ./questions/, flashcard packs in ./flashcards/. Nothing
@@ -11,7 +11,7 @@
 export default {
   "id": "aws-sap",
   "provider": "AWS",
-  "code": "SAP-C02",
+  "code": "SAP-C03",
   "title": "AWS Certified Solutions Architect - Professional",
   "category": "Cloud Engineering",
   "tier": "professional",
@@ -24,27 +24,32 @@ export default {
   "passingScore": 750,
   "maxScore": 1000,
   "defaultTimeMinutes": 180,
-  "blueprintSource": "https://d1.awsstatic.com/training-and-certification/docs-sa-pro/AWS-Certified-Solutions-Architect-Professional_Exam-Guide.pdf",
+  "blueprintSource": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html",
   "blueprintVerified": true,
   "domains": [
     {
       "id": "d1",
-      "name": "Design Solutions for Organizational Complexity",
-      "weight": 26
-    },
-    {
-      "id": "d2",
-      "name": "Design for New Solutions",
-      "weight": 29
-    },
-    {
-      "id": "d3",
-      "name": "Continuous Improvement for Existing Solutions",
+      "name": "Architecture Design and Implementation Built for the Cloud",
       "weight": 25
     },
     {
+      "id": "d2",
+      "name": "Security, Compliance, and Governance",
+      "weight": 25
+    },
+    {
+      "id": "d3",
+      "name": "Cost-Optimized Architecture Design",
+      "weight": 15
+    },
+    {
       "id": "d4",
-      "name": "Accelerate Workload Migration and Modernization",
+      "name": "Resilience, Migration, and Business Continuity",
+      "weight": 15
+    },
+    {
+      "id": "d5",
+      "name": "Operational Excellence and Automation",
       "weight": 20
     }
   ]
