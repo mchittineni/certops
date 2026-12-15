@@ -99,7 +99,9 @@ Each blueprint was checked against its official source in September 2026:
 | `github-actions` | learn.microsoft.com GH-200 study guide, skills as of January 2026 | five published, four declared; rewritten |
 | `github-ghas` | learn.microsoft.com GH-500 study guide, skills as of July 2026 | six published, four declared; rewritten |
 | `github-foundations`, `github-admin`, `github-copilot`, `github-agentic-ai` | learn.microsoft.com GH-900 / GH-100 / GH-300 / GH-600 study guides | added as `planned` with verified blueprints |
-| `aws-clf`, `aws-dva`, `aws-sap`, `aws-dop` | docs.aws.amazon.com exam guides, 23 September 2026 | match; CLF time corrected to 90 minutes, one DOP domain name shortened. DVA-C03 and SAP-C03 open for registration on 27 October 2026 |
+| `aws-clf`, `aws-dop` | docs.aws.amazon.com exam guides, 23 September 2026 | match; CLF time corrected to 90 minutes, one DOP domain name shortened |
+| `aws-sap` | docs.aws.amazon.com SAP-C03 exam guide, December 2026 | moved from SAP-C02 (last sitting 16 November 2026) to SAP-C03; four domains became five and all 1,000 items were reclassified. Exam time not re-confirmed |
+| `aws-dva` | docs.aws.amazon.com DVA-C03 exam guide, December 2026 | moved from DVA-C02 (last sitting 30 November 2026) to DVA-C03; Deployment became Testing and Deployment, and Lambda performance tuning moved to Troubleshooting and Optimization. Exam time not re-confirmed |
 | `aws-saa` | docs.aws.amazon.com SAA-C03 exam guide | one domain carried its SAA-C02 name, and the time read 65 minutes instead of 130; corrected |
 | `aws-mla` | docs.aws.amazon.com MLA-C02 exam guide | moved to MLA-C02 (MLA-C01's last English sitting is 28 September 2026); four domains renamed one-to-one |
 | `aws-scs` | docs.aws.amazon.com SCS-C03 exam guide | moved from SCS-C02 to SCS-C03; blueprint and bank rewritten together |
@@ -109,6 +111,13 @@ Each blueprint was checked against its official source in September 2026:
 | `cncf-kcna`, `cncf-kcsa`, `cncf-capa`, `cncf-cca`, `cncf-ica`, `cncf-kca`, `cncf-pca` | Linux Foundation exam pages | `planned` with TODO placeholders marked verified; real blueprints written |
 | `cncf-ckne` | Linux Foundation exam page (new exam, beta) | `planned`; declared domains replaced with the published five |
 | `cncf-opa` | CNCF certification list, cncf/curriculum, LF catalog; source URL returns 404 | no such exam; withdrawn to `planned` with content kept |
+
+**New C03 topics are covered thinly.** `questions/pack-21.js` in `aws-sap` and `aws-dva` adds ten
+questions each on topics the C03 guides introduce: Amazon Bedrock, guardrails, agents,
+post-quantum TLS, S3 Tables, VPC Lattice, EKS Pod Identity and container delivery. No
+flashcards cover them yet, and neither bank has questions on Amazon ECS Service Connect or
+AI-assisted development tools. In `aws-sap`, Operational
+Excellence and Automation carries 20% of the exam but about 13% of the questions.
 
 Google's exam guides need a text-extraction proxy; the PDFs do not return readable text
 from a direct fetch.

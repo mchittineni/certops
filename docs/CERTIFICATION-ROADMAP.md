@@ -16,18 +16,18 @@ npm run stats           # progress toward 500 questions per certification
 
 | | Certifications | Live | Retired | Questions |
 | --- | --- | --- | --- | --- |
-| ☁️ Cloud Engineering | 41 | 15 | 2 | 8,504 |
+| ☁️ Cloud Engineering | 41 | 15 | 2 | 8,524 |
 | 🚀 DevOps & SRE | 16 | 6 | 0 | 3,006 |
 | ☸️ Kubernetes & Cloud Native | 8 | 5 | 0 | 2,500 |
 | 🏗️ Platform Engineering | 6 | 3 | 0 | 1,500 |
 | 💰 FinOps | 8 | 2 | 0 | 1,000 |
 | 🔐 DevSecOps & Security | 16 | 6 | 1 | 3,504 |
-| **Total** | **95** | **37** | **3** | **20,014** |
+| **Total** | **95** | **37** | **3** | **20,034** |
 
 Regenerate these numbers any time with `npm run stats`.
 
-**Authored vs. generated.** All 37 live certifications hold 500 questions and 500 flashcards
-(37,000 items repo-wide) with comprehensive explanations and zero option-letter references.
+**Authored vs. generated.** All 37 live certifications hold at least 500 questions and 500 flashcards
+(37,020 items repo-wide) with comprehensive explanations and zero option-letter references.
 How many of those items are *exam-ready* is a separate question with a measured answer:
 2,000 questions and 2,000 flashcards across 8 banks are templated placeholders and 29 of the 37
 banks reissue the same item under several framings.
@@ -75,8 +75,8 @@ only content. See
 ## Full catalogue
 
 ### ☁️ Cloud Engineering
-`aws-saa` SAA-C03 ✅ · `aws-dva` DVA-C02 ✅ · `aws-clf` CLF-C02 ✅ · `aws-mla` MLA-C02 ✅ ·
-`aws-sap` SAP-C02 · `aws-soa` SOA-C03 ✅ · `aws-ans` ANS-C01 · `aws-aip` AIP-C01 · `aws-aib` AIB-C01 ·
+`aws-saa` SAA-C03 ✅ · `aws-dva` DVA-C03 ✅ · `aws-clf` CLF-C02 ✅ · `aws-mla` MLA-C02 ✅ ·
+`aws-sap` SAP-C03 ✅ · `aws-soa` SOA-C03 ✅ · `aws-ans` ANS-C01 · `aws-aip` AIP-C01 · `aws-aib` AIB-C01 ·
 `aws-aif` AIF-C01 ✅ · `aws-dea` DEA-C01 ·
 `azure-az104` AZ-104 ✅ · `azure-az900` AZ-900 ✅ · `azure-az305` AZ-305 ✅ ·
 `azure-ai-apps-agents` AI-103 ✅ · `azure-ai200` AI-200 · `azure-ai300` AI-300 · `azure-ai500` AI-500 ·
