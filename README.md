@@ -216,6 +216,7 @@ npm run backup        # snapshot all authored content to .content-backups/
 
 npm run audit:explanations  # fail if any explanation names an option letter (part of validate)
 npm run audit:answers       # flag questions whose explanation argues against its own keyed answer
+npm run audit:answers:check # fail on flagged questions that are not in the recorded baseline
 npm run audit:filler        # inventory templated placeholder content (reports, never fails)
 npm run audit:repeats       # count items reissued under another framing, and duplicated cards
                             # (--min-clean 1 is the CI gate; --cert <id> scores one)
