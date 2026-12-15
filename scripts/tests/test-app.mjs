@@ -7,6 +7,7 @@ const dom = installDomShim();
 const { state } = await import('../../src/state.js');
 const { ROLES, ROLE_BY_ID, roleCertIds } = await import('../../src/data/roles.js');
 const { CERTIFICATIONS } = await import('../../src/data/catalog.generated.js');
+const { isTemplatedQuestion } = await import('../../src/lib/content-quality.js');
 await import('../../src/app.js');
 
 const tick = () => new Promise(r => setTimeout(r, 30));
@@ -708,6 +709,27 @@ await check('a card difficulty with no cards falls back instead of emptying the 
   dom.click('set-card-difficulty', { difficulty: missing || 'hard' });
   dom.click('start-cards', { dueOnly: '0' });
   assert.ok(state.cards.deck.length > 0, 'an empty band must fall back to the whole deck, not strand the user');
+  dom.click('go-home');
+});
+
+await check('a bank with templated questions says so and keeps them out of every session', async () => {
+  dom.click('open-cert', { certId: 'cncf-cgoa' });
+  await tick();
+  assert.ok(dom.html().includes('still placeholder text'), 'notice missing');
+  for (const mode of ['exam', 'practice', 'quick']) {
+    dom.click('start-quiz', { mode });
+    await tick();
+    assert.ok(state.quiz.questions.length > 0);
+    assert.ok(!state.quiz.questions.some(isTemplatedQuestion), `${mode} drew a templated question`);
+    assert.ok(!state.quiz.pool.some(isTemplatedQuestion), `${mode} pool holds a templated question`);
+    dom.click('go-home');
+    dom.click('open-cert', { certId: 'cncf-cgoa' });
+    await tick();
+  }
+  dom.click('go-home');
+  dom.click('open-cert', { certId: 'aws-sap' });
+  await tick();
+  assert.ok(!dom.html().includes('still placeholder text'), 'a clean bank must not carry the notice');
   dom.click('go-home');
 });
 

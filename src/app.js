@@ -8,6 +8,7 @@ import {
 } from './lib/select.js';
 import { orderForStudy, recordReview, resetDeck, deckStats } from './lib/srs.js';
 import { pickDailyCertIds, buildDailyQuestions, recordDailyResult, DAILY_SIZE } from './lib/daily.js';
+import { quizPool } from './lib/content-quality.js';
 import { recordAttempt, clearHistory } from './lib/progress.js';
 import { renderHome } from './views/home.js';
 import { renderCertModule } from './views/cert.js';
@@ -125,13 +126,14 @@ async function startQuiz(mode) {
   const content = await ensureContent(cert.id);
   if (!content) return;
 
-  const pool = filterByDifficulty(content.questions, difficulty);
+  const available = quizPool(content.questions);
+  const pool = filterByDifficulty(available, difficulty);
   const count = recommendedCount(difficulty === 'adaptive' ? 'adaptive' : mode, pool.length);
   const adaptive = difficulty === 'adaptive';
 
   const questions = adaptive
     ? [drawAdaptive(pool, new Set(), 'medium')].filter(Boolean)
-    : buildSession(content.questions, { cert, difficulty, count });
+    : buildSession(available, { cert, difficulty, count });
 
   stopTimer();
   state.quiz = {
@@ -250,7 +252,7 @@ async function startDaily() {
     loaded.push(content);
   }
 
-  const pool = loaded.flatMap(c => c.questions);
+  const pool = loaded.flatMap(c => quizPool(c.questions));
   const questions = buildDailyQuestions(pool);
   const certsById = new Map(CERTIFICATIONS.map(c => [c.id, c]));
 

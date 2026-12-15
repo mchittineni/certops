@@ -52,9 +52,29 @@ banks reuse every option set at least twice. A learner meets the same fact five 
 spaced-repetition deck schedules five copies of it, which is precisely what spacing is meant
 to prevent. Measured by `audit:repeats`. Remedy: keep one copy, author the rest.
 
-Defects 2 and 3 are both generator artefacts, so their fingerprints live in one place,
-[`scripts/lib/generator-signals.mjs`](../scripts/lib/generator-signals.mjs), and the
-linter and both audits read them from there rather than keeping private copies that drift.
+Defects 2 and 3 are both generator artefacts. The linter and both audits read their
+fingerprints from [`scripts/lib/generator-signals.mjs`](../scripts/lib/generator-signals.mjs)
+rather than keeping private copies that drift. The templated ones are defined in
+[`src/lib/content-quality.js`](../src/lib/content-quality.js), because the app uses them too.
+
+**What the app does until the banks are rewritten**
+
+- A certification with templated items shows a notice with the counts.
+- Quizzes, exam simulations and the daily challenge never draw a templated question. The
+  Question Bank still lists them, and the flashcard deck still includes templated cards.
+- A session does not draw two variants of one item while distinct items remain. A bank with
+  fewer distinct option sets than the session has questions still repeats some.
+
+## Answer keys
+
+`npm run audit:answers` lists questions whose explanation matches a distractor more closely
+than the keyed answer. It is a heuristic, so a flagged question is not necessarily wrong.
+
+`scripts/baselines/answer-keys.json` records the 1,086 questions flagged when the check was
+added. **They have not been reviewed.** CI runs `npm run audit:answers:check` and fails only
+on a question that is not in that file, or whose key or rival option has changed since. When
+it fails, check the key against the explanation. Fix the question if it is wrong; if it is
+right, run `npm run audit:answers:update` and commit the file.
 
 ## Blueprints
 

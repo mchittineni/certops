@@ -5,6 +5,7 @@ import {
   buildSession, filterByDifficulty, nextAdaptiveLevel, drawAdaptive,
   isCorrect, sampleWeightedByDomain, makeRng, recommendedCount
 } from '../../src/lib/select.js';
+import { variantKey, quizPool, isTemplatedQuestion } from '../../src/lib/content-quality.js';
 import { loadAllContent, flatten } from '../lib/content-io.mjs';
 
 const content = await loadAllContent();
@@ -175,6 +176,48 @@ check('the adaptive draw returns nothing once every question is seen', () => {
   const seen = new Set(questions.map(q => q.id));
   assert.strictEqual(drawAdaptive(questions, seen, 'easy', makeRng(1)), null);
   assert.strictEqual(drawAdaptive([], [], 'easy', makeRng(1)), null, 'an array of asked ids works too');
+});
+
+/** `sets` option sets, each reissued `copies` times under a different framing. */
+const bankOfVariants = (sets, copies) => Array.from({ length: sets * copies }, (_, i) => ({
+  id: `v-${i}`, domainId: i % 2 ? 'a' : 'b', difficulty: 'medium', title: `Framing ${i}`,
+  options: ['yes', 'no'].map((t, n) => ({ id: 'AB'[n], text: `${t} ${Math.floor(i / copies)}` })).sort(() => (i % 3 ? 1 : -1))
+}));
+const distinctItems = qs => new Set(qs.map(variantKey)).size;
+const twoDomains = { domains: [{ id: 'a', weight: 50 }, { id: 'b', weight: 50 }] };
+
+check('a session does not draw two variants of one item while distinct items remain', () => {
+  const bank = bankOfVariants(30, 5);
+  for (let seed = 1; seed <= 25; seed++) {
+    for (const difficulty of ['mixed', 'medium']) {
+      const s = buildSession(bank, { cert: twoDomains, difficulty, count: 20, seed });
+      assert.strictEqual(s.length, 20);
+      assert.strictEqual(distinctItems(s), 20, `${difficulty} session, seed ${seed}`);
+    }
+  }
+});
+
+check('a session longer than the distinct items repeats variants, never a question', () => {
+  const s = buildSession(bankOfVariants(5, 5), { cert: twoDomains, difficulty: 'mixed', count: 12, seed: 4 });
+  assert.strictEqual(s.length, 12);
+  assert.strictEqual(distinctItems(s), 5, 'every distinct item is used');
+  assert.strictEqual(new Set(s.map(q => q.id)).size, 12);
+});
+
+check('the adaptive draw prefers an item not yet met in any variant', () => {
+  const bank = bankOfVariants(6, 5);
+  const asked = new Set();
+  for (let i = 0; i < 6; i++) asked.add(drawAdaptive(bank, asked, 'medium', makeRng(i + 1)).id);
+  assert.strictEqual(distinctItems(bank.filter(q => asked.has(q.id))), 6);
+  assert.ok(drawAdaptive(bank, asked, 'medium', makeRng(9)), 'falls back to a variant once all are used');
+});
+
+check('the quiz pool leaves templated questions out, unless nothing else exists', () => {
+  const real = { id: 'r', title: 'Real', options: [{ id: 'A', text: 'x' }] };
+  const templated = { id: 't', title: 'T', options: [{ id: 'A', text: 'Deploy native automation for metrics' }] };
+  assert.ok(isTemplatedQuestion(templated) && !isTemplatedQuestion(real));
+  assert.deepStrictEqual(quizPool([real, templated]), [real]);
+  assert.deepStrictEqual(quizPool([templated]), [templated]);
 });
 
 console.log(`\n${passed} test groups passed\n`);
