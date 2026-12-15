@@ -535,10 +535,15 @@ document.getElementById('app').addEventListener('input', event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.target.matches('input, textarea')) return;
+  // Leave browser shortcuts alone: Cmd/Ctrl+C must copy, not answer C.
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.target.matches('input, textarea, select')) return;
 
   if (state.view === 'flashcards' && state.cards.deck.length && !state.cards.finished) {
-    if (event.code === 'Space' || event.key === 'Enter') { event.preventDefault(); actions['flip-card'](); return; }
+    const activates = event.code === 'Space' || event.key === 'Enter';
+    // A focused button or link keeps its own Enter and Space.
+    if (activates && event.target.matches('button, a')) return;
+    if (activates) { event.preventDefault(); actions['flip-card'](); return; }
     if (state.cards.revealed && event.key === '1') { gradeCard('again'); return; }
     if (state.cards.revealed && event.key === '2') { gradeCard('good'); return; }
   }
