@@ -4,7 +4,7 @@
  * flashcard pack. Adding a certification is one command plus filling in the
  * blueprint from the official exam guide.
  *
- *   npm run new:cert -- --id aws-sap --provider AWS --code SAP-C02 \
+ *   npm run new:cert -- --id aws-sap --provider AWS --code SAP-C03 \
  *     --title "AWS Certified Solutions Architect - Professional" --tier professional
  */
 import fs from 'fs';
@@ -17,7 +17,7 @@ const REQUIRED = ['id', 'provider', 'code', 'title'];
 const missing = REQUIRED.filter(k => !args[k]);
 if (missing.length) {
   console.error(`Missing required flag(s): ${missing.map(m => '--' + m).join(', ')}`);
-  console.error('\nExample:\n  npm run new:cert -- --id aws-sap --provider AWS --code SAP-C02 \\\n    --title "AWS Certified Solutions Architect - Professional" \\\n    --category "Cloud Engineering" --tier professional\n');
+  console.error('\nExample:\n  npm run new:cert -- --id aws-sap --provider AWS --code SAP-C03 \\\n    --title "AWS Certified Solutions Architect - Professional" \\\n    --category "Cloud Engineering" --tier professional\n');
   process.exit(1);
 }
 

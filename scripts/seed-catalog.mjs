@@ -45,8 +45,8 @@ const PROVIDER_STYLE = {
 const ROADMAP = [
   // ── Cloud Engineering ────────────────────────────────────────────────────
   ['aws-saa', 'AWS', 'SAA-C03', 'AWS Certified Solutions Architect - Associate', 'cloud', 'associate', 720, 1000, 130, null],
-  ['aws-sap', 'AWS', 'SAP-C02', 'AWS Certified Solutions Architect - Professional', 'cloud', 'professional', 750, 1000, 180, null],
-  ['aws-dva', 'AWS', 'DVA-C02', 'AWS Certified Developer - Associate', 'cloud', 'associate', 720, 1000, 130, null],
+  ['aws-sap', 'AWS', 'SAP-C03', 'AWS Certified Solutions Architect - Professional', 'cloud', 'professional', 750, 1000, 180, null],
+  ['aws-dva', 'AWS', 'DVA-C03', 'AWS Certified Developer - Associate', 'cloud', 'associate', 720, 1000, 130, null],
   ['aws-soa', 'AWS', 'SOA-C03', 'AWS Certified CloudOps Engineer - Associate', 'cloud', 'associate', 720, 1000, 130, null],
   ['aws-dop', 'AWS', 'DOP-C02', 'AWS Certified DevOps Engineer - Professional', 'devops', 'professional', 750, 1000, 180, 1],
   ['aws-ans', 'AWS', 'ANS-C01', 'AWS Certified Advanced Networking - Specialty', 'cloud', 'specialty', 700, 1000, 170, null],
