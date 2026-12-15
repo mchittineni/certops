@@ -187,7 +187,8 @@ export const CONTENT_REGISTRY = {
       pack('./certs/aws-dva/questions/pack-17.js', () => import('./certs/aws-dva/questions/pack-17.js')),
       pack('./certs/aws-dva/questions/pack-18.js', () => import('./certs/aws-dva/questions/pack-18.js')),
       pack('./certs/aws-dva/questions/pack-19.js', () => import('./certs/aws-dva/questions/pack-19.js')),
-      pack('./certs/aws-dva/questions/pack-20.js', () => import('./certs/aws-dva/questions/pack-20.js'))
+      pack('./certs/aws-dva/questions/pack-20.js', () => import('./certs/aws-dva/questions/pack-20.js')),
+      pack('./certs/aws-dva/questions/pack-21.js', () => import('./certs/aws-dva/questions/pack-21.js'))
     ],
     flashcards: [
       pack('./certs/aws-dva/flashcards/pack-1.js', () => import('./certs/aws-dva/flashcards/pack-1.js')),
@@ -325,7 +326,8 @@ export const CONTENT_REGISTRY = {
       pack('./certs/aws-sap/questions/pack-17.js', () => import('./certs/aws-sap/questions/pack-17.js')),
       pack('./certs/aws-sap/questions/pack-18.js', () => import('./certs/aws-sap/questions/pack-18.js')),
       pack('./certs/aws-sap/questions/pack-19.js', () => import('./certs/aws-sap/questions/pack-19.js')),
-      pack('./certs/aws-sap/questions/pack-20.js', () => import('./certs/aws-sap/questions/pack-20.js'))
+      pack('./certs/aws-sap/questions/pack-20.js', () => import('./certs/aws-sap/questions/pack-20.js')),
+      pack('./certs/aws-sap/questions/pack-21.js', () => import('./certs/aws-sap/questions/pack-21.js'))
     ],
     flashcards: [
       pack('./certs/aws-sap/flashcards/pack-1.js', () => import('./certs/aws-sap/flashcards/pack-1.js')),

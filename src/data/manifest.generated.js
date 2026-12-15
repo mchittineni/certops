@@ -217,20 +217,20 @@ export const CONTENT_MANIFEST = {
   },
   "aws-dva": {
     "questions": {
-      "total": 500,
+      "total": 510,
       "byDifficulty": {
-        "easy": 133,
-        "medium": 275,
-        "hard": 92
+        "easy": 135,
+        "medium": 282,
+        "hard": 93
       },
       "byDomain": {
-        "d1": 160,
-        "d2": 130,
-        "d3": 120,
-        "d4": 90
+        "d4": 107,
+        "d1": 147,
+        "d2": 133,
+        "d3": 123
       },
-      "packs": 20,
-      "loadedPacks": 20
+      "packs": 21,
+      "loadedPacks": 21
     },
     "flashcards": {
       "total": 500,
@@ -240,10 +240,10 @@ export const CONTENT_MANIFEST = {
         "hard": 92
       },
       "byDomain": {
-        "d1": 160,
+        "d4": 105,
+        "d1": 145,
         "d2": 130,
-        "d3": 120,
-        "d4": 90
+        "d3": 120
       },
       "packs": 20,
       "loadedPacks": 20
@@ -319,20 +319,21 @@ export const CONTENT_MANIFEST = {
   },
   "aws-sap": {
     "questions": {
-      "total": 500,
+      "total": 510,
       "byDifficulty": {
-        "easy": 114,
-        "medium": 245,
-        "hard": 141
+        "easy": 115,
+        "medium": 251,
+        "hard": 144
       },
       "byDomain": {
-        "d1": 130,
-        "d2": 145,
-        "d3": 125,
-        "d4": 100
+        "d2": 123,
+        "d1": 136,
+        "d4": 125,
+        "d5": 68,
+        "d3": 58
       },
-      "packs": 20,
-      "loadedPacks": 20
+      "packs": 21,
+      "loadedPacks": 21
     },
     "flashcards": {
       "total": 500,
@@ -342,10 +343,11 @@ export const CONTENT_MANIFEST = {
         "hard": 74
       },
       "byDomain": {
-        "d1": 130,
-        "d2": 145,
-        "d3": 125,
-        "d4": 100
+        "d2": 115,
+        "d1": 139,
+        "d5": 62,
+        "d3": 52,
+        "d4": 132
       },
       "packs": 20,
       "loadedPacks": 20
@@ -2798,7 +2800,7 @@ export const CONTENT_MANIFEST = {
 };
 
 export const CONTENT_TOTALS = {
-  "questions": 20014,
+  "questions": 20034,
   "flashcards": 20014,
   "certifications": 95
 };
