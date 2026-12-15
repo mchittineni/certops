@@ -1,9 +1,23 @@
 import { CONTENT_MANIFEST } from '../data/manifest.generated.js';
 import { countByDifficulty, recommendedCount, DIFFICULTY_OPTIONS } from '../lib/select.js';
+import { quizPool, isTemplatedQuestion, isTemplatedCard } from '../lib/content-quality.js';
 import { deckStats } from '../lib/srs.js';
 import { getCertSummary, getDifficultyAccuracy } from '../lib/progress.js';
 import { icon, difficultyFilter, difficultyBlurb, progressBar, escapeHtml, spinner } from './ui.js';
 import { certIcon } from './brand.js';
+
+/** Tell learners when part of a bank is placeholder text, and what the app does about it. */
+function templateNotice(content) {
+  const questions = content.questions.filter(isTemplatedQuestion).length;
+  const cards = content.flashcards.filter(isTemplatedCard).length;
+  if (!questions && !cards) return '';
+  const excluded = questions > 0 && questions < content.questions.length;
+  return `
+    <div class="callout warn" role="note">
+      <div><strong>Part of this bank is still placeholder text.</strong> ${questions} of ${content.questions.length} questions and ${cards} of ${content.flashcards.length} flashcards were generated from a template and have not been rewritten yet.${excluded ? ' Quizzes and exam simulations leave those questions out; they still appear in the Question Bank.' : ''}${cards ? ' The flashcard deck still includes the placeholder cards.' : ''}</div>
+    </div>
+  `;
+}
 
 /**
  * The certification study module — the page the whole app now hangs off.
@@ -15,10 +29,11 @@ export function renderCertModule(state, content) {
   if (!content) return spinner(`Loading ${cert.code} content…`);
 
   const difficulty = state.quiz.difficulty;
-  const questionCounts = countByDifficulty(content.questions);
+  const pool = quizPool(content.questions);
+  const questionCounts = countByDifficulty(pool);
   const cardCounts = countByDifficulty(content.flashcards);
   const available = difficulty === 'mixed' || difficulty === 'adaptive'
-    ? content.questions.length
+    ? pool.length
     : (questionCounts[difficulty] || 0);
   const cards = deckStats(content.flashcards);
   const summary = getCertSummary(cert.id);
@@ -27,8 +42,8 @@ export function renderCertModule(state, content) {
 
   const filterCounts = {
     ...questionCounts,
-    mixed: content.questions.length,
-    adaptive: content.questions.length
+    mixed: pool.length,
+    adaptive: pool.length
   };
 
   const modes = [
@@ -79,6 +94,8 @@ export function renderCertModule(state, content) {
           <div><strong>${cert.passingScore}</strong><span>to pass /${cert.maxScore}</span></div>
         </div>
       </header>
+
+      ${templateNotice(content)}
 
       ${summary ? `
         <section class="panel">
