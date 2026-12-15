@@ -4,6 +4,7 @@
  * set without any server involvement.
  */
 import { makeRng, shuffle } from './select.js';
+import { distinctFirst } from './content-quality.js';
 import { KEYS } from './storage.js';
 
 const KEY = KEYS.daily;
@@ -30,7 +31,7 @@ export function pickDailyCertIds(candidateIds, key = todayKey()) {
 
 export function buildDailyQuestions(questions, key = todayKey()) {
   const ordered = questions.slice().sort((a, b) => a.id.localeCompare(b.id));
-  return shuffle(ordered, makeRng(dailySeed(key) + 7)).slice(0, DAILY_SIZE);
+  return distinctFirst(shuffle(ordered, makeRng(dailySeed(key) + 7))).slice(0, DAILY_SIZE);
 }
 
 export function getDailyResult(key = todayKey()) {

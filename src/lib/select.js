@@ -3,6 +3,8 @@
  * adaptive engine. Pure functions — no DOM, no storage — so they are testable
  * with `node scripts/test-select.mjs`.
  */
+import { distinctFirst, variantKey } from './content-quality.js';
+
 export const LEVELS = ['easy', 'medium', 'hard'];
 
 export const DIFFICULTY_OPTIONS = [
@@ -49,7 +51,8 @@ export function countByDifficulty(items) {
 /**
  * Sample `count` questions from a pool, distributing them across the
  * certification's domains in proportion to the published blueprint weights.
- * Falls back to a plain shuffle when a domain runs out of content.
+ * Falls back to a plain shuffle when a domain runs out of content. Variants of one
+ * item are drawn only once every distinct item in the pool has been used.
  */
 export function sampleWeightedByDomain(pool, cert, count, rng = Math.random) {
   if (!cert || !cert.domains || pool.length <= count) return shuffle(pool, rng).slice(0, count);
@@ -58,16 +61,24 @@ export function sampleWeightedByDomain(pool, cert, count, rng = Math.random) {
   const byDomain = new Map(cert.domains.map(d => [d.id, shuffle(pool.filter(q => q.domainId === d.id), rng)]));
 
   const picked = [];
+  const used = new Set();
   for (const d of cert.domains) {
     const quota = Math.round(((d.weight || 0) / totalWeight) * count);
-    const bucket = byDomain.get(d.id) || [];
-    picked.push(...bucket.splice(0, quota));
+    let taken = 0;
+    for (const q of byDomain.get(d.id) || []) {
+      if (taken >= quota) break;
+      const key = variantKey(q);
+      if (used.has(key)) continue;
+      used.add(key);
+      picked.push(q);
+      taken++;
+    }
   }
 
   // Top up (or trim) to land exactly on `count`.
   if (picked.length < count) {
     const chosen = new Set(picked.map(q => q.id));
-    const remainder = shuffle(pool.filter(q => !chosen.has(q.id)), rng);
+    const remainder = distinctFirst(shuffle(pool.filter(q => !chosen.has(q.id)), rng), used);
     picked.push(...remainder.slice(0, count - picked.length));
   }
   return shuffle(picked.slice(0, count), rng);
@@ -88,7 +99,7 @@ export function buildSession(questions, { cert, difficulty = 'mixed', count = 20
   const size = Math.min(count, pool.length);
   return difficulty === 'mixed'
     ? sampleWeightedByDomain(pool, cert, size, rng)
-    : shuffle(pool, rng).slice(0, size);
+    : distinctFirst(shuffle(pool, rng)).slice(0, size);
 }
 
 /** Two right in a row escalates, two wrong in a row eases. */
@@ -103,8 +114,12 @@ export function nextAdaptiveLevel(level, results) {
 /** Draw the next unseen question at `level`, widening to neighbouring levels if that band is exhausted. */
 export function drawAdaptive(pool, askedIds, level, rng = Math.random) {
   const seen = askedIds instanceof Set ? askedIds : new Set(askedIds);
-  const unseen = pool.filter(q => !seen.has(q.id));
-  if (!unseen.length) return null;
+  const left = pool.filter(q => !seen.has(q.id));
+  if (!left.length) return null;
+  // Prefer items not yet met in any variant; repeat one only when nothing else is left.
+  const used = new Set(pool.filter(q => seen.has(q.id)).map(variantKey));
+  const fresh = left.filter(q => !used.has(variantKey(q)));
+  const unseen = fresh.length ? fresh : left;
   const start = Math.max(0, LEVELS.indexOf(level));
   const order = [start, start - 1, start + 1, start - 2, start + 2]
     .filter(i => i >= 0 && i < LEVELS.length);
