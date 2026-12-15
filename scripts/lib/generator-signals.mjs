@@ -19,6 +19,7 @@
  *                a spaced-repetition deck schedules five copies of it. The remedy is
  *                to keep one and write four new items.
  */
+import { BOILERPLATE, CARD_TEMPLATE } from '../../src/lib/content-quality.js';
 
 /** The labels the reissuing generator appended to each copy. */
 export const FRAMING_LABELS = [
@@ -42,26 +43,11 @@ export const FRAMING_PROSE = [
   /satisfies these (?:\w+ ){2,}(?:objectives|controls)\?$/i
 ];
 
-/** Content-free questions: the topic interpolated into boilerplate. */
-export const BOILERPLATE = [
-  /is evaluating .+ practices specifically regarding/i,
-  /Operational Strategy \(Part \d+\)/i,
-  /^Deploy native automation for /im,
-  /^Implementing declarative automation and native policy guardrails/im,
-  /best addresses requirement #\d+/i,
-  /Comprehensive .*explanation for .*topic #\d+/i,
-  /Optimal recommended solution/i,
-  /^Option [A-F]:/m,
-  /requirement #\d+/i
-];
-
-/** Content-free flashcards: one sentence with the topic dropped into it. */
-export const CARD_TEMPLATE = [
-  /^In [A-Z0-9-]+ \(.+\), how does .+ function and what architectural trade-offs/i,
-  /establishes automated declarative workflows within/i,
-  /(?:Topic|Concept|card) #\d+/i,
-  /^(?:Detailed explanation|Mastery definition) for /i
-];
+/**
+ * The content-free fingerprints live in src/ because the app applies them too: it
+ * keeps templated questions out of every scored session.
+ */
+export { BOILERPLATE, CARD_TEMPLATE };
 
 /** Everything a new pack must not contain. */
 export const ALL_SIGNALS = [...BOILERPLATE, ...FRAMING_PROSE, ...CARD_TEMPLATE];

@@ -12,12 +12,7 @@
  * Run: npm run audit:filler
  */
 import { loadAllContent, flatten } from './lib/content-io.mjs';
-import { BOILERPLATE, CARD_TEMPLATE } from './lib/generator-signals.mjs';
-
-// Both generator families are fingerprinted in lib/generator-signals.mjs so this
-// audit, lint-pack.mjs and audit-repeats.mjs cannot disagree about what counts.
-const QUESTION_SIGNALS = BOILERPLATE.map(re => [re, 'generator boilerplate']);
-const CARD_SIGNALS = CARD_TEMPLATE.map(re => [re, 'templated card']);
+import { isTemplatedQuestion, isTemplatedCard } from '../src/lib/content-quality.js';
 
 const content = await loadAllContent();
 const rows = [];
@@ -26,11 +21,8 @@ for (const [certId, entry] of Object.entries(content)) {
   const questions = flatten(entry.questionPacks).map(x => x.item);
   const cards = flatten(entry.flashcardPacks).map(x => x.item);
 
-  const qHits = questions.filter(q => {
-    const blob = [q.title, q.scenario, q.question, q.explanation, ...(q.options || []).map(o => o.text)].join('\n');
-    return QUESTION_SIGNALS.some(([re]) => re.test(blob));
-  });
-  const cHits = cards.filter(c => CARD_SIGNALS.some(([re]) => re.test(`${c.front}\n${c.back}`)));
+  const qHits = questions.filter(isTemplatedQuestion);
+  const cHits = cards.filter(isTemplatedCard);
 
   if (qHits.length || cHits.length) {
     rows.push({ certId, status: entry.cert.status, q: qHits.length, qTotal: questions.length, c: cHits.length, cTotal: cards.length });
