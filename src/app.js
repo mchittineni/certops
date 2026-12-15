@@ -9,6 +9,7 @@ import {
 import { orderForStudy, recordReview, resetDeck, deckStats } from './lib/srs.js';
 import { pickDailyCertIds, buildDailyQuestions, recordDailyResult, DAILY_SIZE } from './lib/daily.js';
 import { quizPool } from './lib/content-quality.js';
+import { captureFocus, restoreFocus } from './lib/focus.js';
 import { recordAttempt, clearHistory } from './lib/progress.js';
 import { renderHome } from './views/home.js';
 import { renderCertModule } from './views/cert.js';
@@ -69,20 +70,12 @@ function navbar() {
 function render() {
   const app = document.getElementById('app');
   const scrollTop = state.view === 'bank' ? window.scrollY : 0;
-  const isSearchActive = state.view === 'bank' ? Boolean(state.bank.search) : (state.view === 'home' ? Boolean(state.certSearch) : false);
-  const searchRole = state.view === 'bank' ? 'bank-search' : (state.view === 'home' ? 'cert-search' : null);
-  const searchLen = state.view === 'bank' ? state.bank.search.length : (state.view === 'home' ? state.certSearch.length : 0);
+  const focus = captureFocus(app);
 
   app.innerHTML = `${navbar()}<main class="main-content">${viewContent()}</main>`;
   if (state.view === 'bank') window.scrollTo(0, scrollTop);
 
-  if (isSearchActive && searchRole) {
-    const input = app.querySelector(`[data-role="${searchRole}"]`);
-    if (input) {
-      input.focus();
-      input.setSelectionRange(searchLen, searchLen);
-    }
-  }
+  restoreFocus(app, focus);
 }
 
 /* ------------------------------------------------------------- quiz engine */
