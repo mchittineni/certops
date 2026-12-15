@@ -37,7 +37,7 @@ export const AWS_SAP_QUESTIONS_21 = [
     ],
     correctAnswers: ['D'],
     type: "single",
-    explanation: "ApplyGuardrail evaluates text against a guardrail without invoking a Bedrock model, so the same denied topics and sensitive information filters can wrap a model hosted elsewhere. A service control policy evaluates principals, actions and request context, never the content of a prompt. Instructions in a system prompt are guidance to the model and not an enforced control. Macie finds personal data in S3 after the response has already reached the user.",
+    explanation: "ApplyGuardrail evaluates text without invoking a Bedrock model, so you can define one guardrail, reference it in Bedrock calls, and apply the same denied topics and PII filters around the other endpoint. A service control policy evaluates principals, actions and request context, never the content of a prompt. Instructions in a system prompt are guidance to the model and not an enforced control. Macie finds personal data in S3 after the response has already reached the user.",
     referenceUrl: "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-independent-api.html",
     tags: ["Bedrock", "Guardrails", "SageMaker AI"]
   },
