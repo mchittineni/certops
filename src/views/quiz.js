@@ -39,6 +39,8 @@ export function renderQuiz(state) {
   const locked = quiz.locked.has(q.id);
   const isFlagged = flagged.has(q.id);
   const feedback = showsFeedback(quiz) && revealed;
+  const closed = locked || revealed;
+  const multiple = q.type === 'multiple';
   const linear = isLinear(quiz);
   const total = quiz.plannedCount;
   const answeredCount = Object.keys(answers).filter(id => (answers[id] || []).length).length;
@@ -52,7 +54,7 @@ export function renderQuiz(state) {
         <div class="quiz-top-bar">
           <div class="exam-badge-group">
             <span class="provider-badge ${cert.badgeClass}">${cert.groupByCert ? '' : certIcon(cert, { size: 15, tone: 'inherit' })} ${escapeHtml(cert.code)}</span>
-            <span class="quiz-counter">Question ${currentIndex + 1} of ${total}</span>
+            <h1 class="quiz-counter" tabindex="-1" data-question-heading ${feedback ? '' : 'data-focus-target'}>Question ${currentIndex + 1} of ${total}</h1>
             <span class="mode-chip">${MODE_LABEL[quiz.mode]}</span>
             ${quiz.difficulty === 'adaptive'
               ? `<span class="level-chip level-${quiz.level}" title="Adaptive difficulty level">${icon.brain} ${quiz.level}</span>`
@@ -67,12 +69,15 @@ export function renderQuiz(state) {
 
         <div class="question-header">
           <div class="question-domain">${quiz.mode === 'daily' ? `<span class="from-cert">${escapeHtml(q.certId)}</span> · ` : ''}${escapeHtml(q.domainName)} ${quiz.difficulty === 'adaptive' ? difficultyPill(q.difficulty) : ''}</div>
-          <div class="question-scenario">${escapeHtml(q.scenario)}</div>
-          <div class="question-prompt">${escapeHtml(q.question)}</div>
-          ${q.type === 'multiple' ? '<div class="multi-hint">Multiple answers required — select every option that applies.</div>' : ''}
+          <div class="question-scenario" id="question-scenario">${escapeHtml(q.scenario)}</div>
         </div>
 
-        <div class="options-list ${locked ? 'locked' : ''}">
+        <fieldset class="question-answers" aria-describedby="question-scenario">
+          <legend>
+            <span class="question-prompt">${escapeHtml(q.question)}</span>
+            ${multiple ? '<span class="multi-hint">Multiple answers required — select every option that applies.</span>' : ''}
+          </legend>
+          <div class="options-list ${closed ? 'locked' : ''}">
           ${q.options.map(opt => {
             const isSelected = selected.includes(opt.id);
             const isRight = q.correctAnswers.includes(opt.id);
@@ -82,15 +87,17 @@ export function renderQuiz(state) {
               else if (isSelected) cls += ' incorrect-reveal';
             }
             return `
-              <div class="option-item ${cls}" ${locked ? '' : `data-action="toggle-option" data-option-id="${opt.id}"`}>
-                <div class="option-badge">${opt.id}</div>
-                <div class="option-text">${escapeHtml(opt.text)}</div>
-                ${feedback && isRight ? '<div class="option-mark ok">✓</div>' : ''}
-                ${feedback && isSelected && !isRight ? '<div class="option-mark no">✕</div>' : ''}
-              </div>
+              <label class="option-item ${cls}">
+                <input class="option-input" type="${multiple ? 'checkbox' : 'radio'}" name="quiz-option" value="${opt.id}" data-role="quiz-option" data-option-id="${opt.id}" ${isSelected ? 'checked' : ''} ${closed ? 'disabled' : ''}>
+                <span class="option-badge">${opt.id}</span>
+                <span class="option-text">${escapeHtml(opt.text)}</span>
+                ${feedback && isRight ? '<span class="option-mark ok" role="img" aria-label="Correct answer">✓</span>' : ''}
+                ${feedback && isSelected && !isRight ? '<span class="option-mark no" role="img" aria-label="Incorrect">✕</span>' : ''}
+              </label>
             `;
           }).join('')}
-        </div>
+          </div>
+        </fieldset>
 
         ${feedback ? renderExplanation(q, selected) : ''}
 
@@ -110,7 +117,7 @@ export function renderQuiz(state) {
               <button class="btn-primary" data-action="check-answer" ${selected.length ? '' : 'disabled'}>
                 ${icon.shield} Check Answer
               </button>
-            ` : renderAdvanceButton(quiz, currentIndex, total, selected)}
+            ` : renderAdvanceButton(quiz, currentIndex, total, selected, feedback)}
           </div>
         </div>
       </div>
@@ -123,13 +130,19 @@ export function renderQuiz(state) {
   `;
 }
 
-function renderAdvanceButton(quiz, currentIndex, total, selected) {
+function renderAdvanceButton(quiz, currentIndex, total, selected, feedback) {
+  // Checking an answer removes the Check button, so focus moves to what replaces it.
+  const target = feedback ? 'data-focus-target' : '';
   const isLast = currentIndex >= total - 1;
   if (isLast) {
-    return `<button class="btn-primary btn-submit" data-action="submit-quiz">Submit &amp; Score ${icon.check}</button>`;
+    return `<button class="btn-primary btn-submit" data-action="submit-quiz" ${target}>Submit &amp; Score ${icon.check}</button>`;
   }
   const needsAnswer = isLinear(quiz) && !selected.length;
-  return `<button class="btn-primary" data-action="next-question" ${needsAnswer ? 'disabled' : ''}>Next ${icon.forward}</button>`;
+  return `<button class="btn-primary" data-action="next-question" ${target} ${needsAnswer ? 'disabled' : ''}>Next ${icon.forward}</button>`;
+}
+
+export function verdict(q, selected) {
+  return `${isCorrect(q, selected) ? 'Correct' : 'Not quite'} — correct answer: ${q.correctAnswers.join(', ')}`;
 }
 
 function renderExplanation(q, selected) {
@@ -138,7 +151,7 @@ function renderExplanation(q, selected) {
     <div class="explanation-box ${right ? 'is-right' : 'is-wrong'}">
       <div class="explanation-title">
         ${icon.shield}
-        <span>${right ? 'Correct' : 'Not quite'} — correct answer: ${q.correctAnswers.join(', ')}</span>
+        <span>${verdict(q, selected)}</span>
       </div>
       <p class="explanation-text">${escapeHtml(q.explanation)}</p>
       ${q.tags && q.tags.length ? `<div class="tag-row">${q.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
@@ -164,7 +177,8 @@ function renderNavigator(quiz, total, answeredCount) {
           if (idx === quiz.currentIndex) cls += ' current';
           if (answered) cls += ' answered';
           if (quiz.flagged.has(ques.id)) cls += ' flagged';
-          return `<button class="${cls}" data-action="jump-question" data-index="${idx}">${idx + 1}</button>`;
+          const notes = [answered ? 'answered' : 'not answered', quiz.flagged.has(ques.id) ? 'flagged' : ''].filter(Boolean).join(', ');
+          return `<button class="${cls}" data-action="jump-question" data-index="${idx}" aria-label="Question ${idx + 1}, ${notes}" ${idx === quiz.currentIndex ? 'aria-current="step"' : ''}>${idx + 1}</button>`;
         }).join('')}
       </div>
     </div>
