@@ -33,6 +33,8 @@
     "validate": "node scripts/validate-content.mjs && npm run audit:explanations",
     "audit:explanations": "node scripts/audit-explanations.mjs",
     "audit:answers": "node scripts/audit-answer-keys.mjs --margin 3",
+    "audit:answers:check": "node scripts/audit-answer-keys.mjs --margin 3 --baseline scripts/baselines/answer-keys.json",
+    "audit:answers:update": "npm run audit:answers:check -- --update",
     "audit:filler": "node scripts/audit-filler.mjs",
     "audit:repeats": "node scripts/audit-repeats.mjs",
     "audit:distractors": "node scripts/audit-distractors.mjs",
