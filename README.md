@@ -24,7 +24,7 @@ every answer moves your difficulty band toward your actual level.
 
 ## Project status
 
-**All 37 live certifications hold 500 questions and 500 flashcards. Bank size is not the
+**All 37 live certifications hold at least 500 questions and 500 flashcards. Bank size is not the
 same as exam readiness, and the gap between them is measured rather than asserted — see
 [docs/EXAM-READINESS.md](docs/EXAM-READINESS.md).**
 
@@ -32,7 +32,7 @@ same as exam readiness, and the gap between them is measured rather than asserte
 | --- | --- |
 | Certifications scaffolded | **95** across six disciplines (37 live, 55 planned, 3 retired) |
 | Live (launchable, with content) | **37** — including 19 of the Top 20 roadmap priorities plus AWS, Azure, GCP, GitHub, Kubernetes, CNCF, FinOps, and HashiCorp tracks |
-| Questions authored / live | **20,014** — 18,500 in live banks, 1,004 in the three retired Azure certifications, and 510 in planned certifications (500 in the withdrawn `cncf-opa`, 10 in starter packs), of a 46,000 target (500 × 92 live and planned) |
+| Questions authored / live | **20,034** — 18,520 in live banks, 1,004 in the three retired Azure certifications, and 510 in planned certifications (500 in the withdrawn `cncf-opa`, 10 in starter packs), of a 46,000 target (500 × 92 live and planned) |
 | Flashcards authored / live | **20,014** — 18,500 in live banks, 1,004 in retired certifications, and 510 in planned certifications |
 
 Run `npm run stats` for detailed domain and difficulty distributions across the bank.
@@ -81,7 +81,7 @@ CertOps features official digital certification badge tracks with comprehensive 
 
 | [<img src="docs/badges/aws-saa.png" width="96" height="96" alt="AWS Certified Solutions Architect – Associate"/>](src/data/certs/aws-saa/cert.js) | [<img src="docs/badges/aws-dva.png" width="96" height="96" alt="AWS Certified Developer – Associate"/>](src/data/certs/aws-dva/cert.js) | [<img src="docs/badges/aws-soa.png" width="96" height="96" alt="AWS Certified CloudOps Engineer – Associate"/>](src/data/certs/aws-soa/cert.js) | [<img src="docs/badges/aws-mla.png" width="96" height="96" alt="AWS Certified Machine Learning Engineer – Associate"/>](src/data/certs/aws-mla/cert.js) |
 | :---: | :---: | :---: | :---: |
-| **AWS Solutions Architect**<br>`SAA-C03` | **AWS Developer**<br>`DVA-C02` | **AWS CloudOps Engineer**<br>`SOA-C03` | **AWS ML Engineer**<br>`MLA-C02` |
+| **AWS Solutions Architect**<br>`SAA-C03` | **AWS Developer**<br>`DVA-C03` | **AWS CloudOps Engineer**<br>`SOA-C03` | **AWS ML Engineer**<br>`MLA-C02` |
 
 | [<img src="docs/badges/gcp-ace.png" width="96" height="96" alt="Google Cloud Associate Cloud Engineer"/>](src/data/certs/gcp-ace/cert.js) | [<img src="docs/badges/azure-az104.png" width="96" height="96" alt="Microsoft Certified: Azure Administrator Associate"/>](src/data/certs/azure-az104/cert.js) | [<img src="docs/badges/azure-ai-apps-agents.png" width="96" height="96" alt="Microsoft Certified: Azure AI Apps and Agents Developer Associate"/>](src/data/certs/azure-ai-apps-agents/cert.js) |
 | :---: | :---: | :---: |
@@ -106,7 +106,7 @@ CertOps features official digital certification badge tracks with comprehensive 
 
 | [<img src="docs/badges/aws-sap.png" width="96" height="96" alt="AWS Certified Solutions Architect – Professional"/>](src/data/certs/aws-sap/cert.js) | [<img src="docs/badges/aws-dop.png" width="96" height="96" alt="AWS Certified DevOps Engineer – Professional"/>](src/data/certs/aws-dop/cert.js) | [<img src="docs/badges/aws-scs.png" width="96" height="96" alt="AWS Certified Security – Specialty"/>](src/data/certs/aws-scs/cert.js) | [<img src="docs/badges/azure-az305.png" width="96" height="96" alt="Microsoft Certified: Azure Solutions Architect Expert"/>](src/data/certs/azure-az305/cert.js) | [<img src="docs/badges/azure-az400.png" width="96" height="96" alt="Microsoft Certified: Azure DevOps Engineer Expert"/>](src/data/certs/azure-az400/cert.js) |
 | :---: | :---: | :---: | :---: | :---: |
-| **AWS Solutions Architect Pro**<br>`SAP-C02` | **AWS DevOps Engineer Pro**<br>`DOP-C02` | **AWS Security Specialty**<br>`SCS-C03` | **Azure Solutions Architect Expert**<br>`AZ-305` | **Azure DevOps Engineer Expert**<br>`AZ-400` |
+| **AWS Solutions Architect Pro**<br>`SAP-C03` | **AWS DevOps Engineer Pro**<br>`DOP-C02` | **AWS Security Specialty**<br>`SCS-C03` | **Azure Solutions Architect Expert**<br>`AZ-305` | **Azure DevOps Engineer Expert**<br>`AZ-400` |
 
 | [<img src="docs/badges/gcp-pca.png" width="96" height="96" alt="Google Cloud Professional Cloud Architect"/>](src/data/certs/gcp-pca/cert.js) | [<img src="docs/badges/gcp-pcdoe.png" width="96" height="96" alt="Google Cloud Professional Cloud DevOps Engineer"/>](src/data/certs/gcp-pcdoe/cert.js) | [<img src="docs/badges/gcp-pmle.png" width="96" height="96" alt="Google Cloud Professional Machine Learning Engineer"/>](src/data/certs/gcp-pmle/cert.js) |
 | :---: | :---: | :---: |
@@ -342,7 +342,7 @@ once on boot and then removed ([src/lib/storage.js](src/lib/storage.js)).
 
 ## Contributing
 
-The 37 live certifications hold 500 questions and 500 flashcards each (18,500 and 18,500 repo-wide). The most valuable contribution is not a new certification but a re-authored pack in one of the nine banks that need one, and `npm run lint:pack` scores a single pack before anything else runs. A **wrong answer is the highest-priority bug**, because it teaches someone the wrong thing before an exam they paid for. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/EXAM-READINESS.md](docs/EXAM-READINESS.md).
+The 37 live certifications hold at least 500 questions and 500 flashcards each (18,520 and 18,500 repo-wide). The most valuable contribution is not a new certification but a re-authored pack in one of the nine banks that need one, and `npm run lint:pack` scores a single pack before anything else runs. A **wrong answer is the highest-priority bug**, because it teaches someone the wrong thing before an exam they paid for. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/EXAM-READINESS.md](docs/EXAM-READINESS.md).
 
 ```bash
 npm run new:pack -- --cert <id> --kind questions --count 25
