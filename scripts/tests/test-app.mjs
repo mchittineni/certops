@@ -619,17 +619,30 @@ await check('the bank search box filters, resets the page, and keeps the caret',
   assert.strictEqual(state.bank.search, term);
   assert.strictEqual(state.bank.page, 0, 'a new search must go back to page 1');
 
-  const focused = dom.searchInput();
-  assert.ok(focused, 'the search input must be found after the re-render');
-  assert.ok(focused.focused, 'a full re-render must not steal focus from the search box');
-  assert.deepStrictEqual(focused.selection, [focused.value.length, focused.value.length],
-    'the caret belongs at the end, not the start');
+  assert.strictEqual(dom.focused().dataset?.role, 'bank-search', 'a full re-render must not steal focus from the search box');
+  assert.strictEqual(dom.focused().selectionStart, term.length, 'the caret belongs at the end, not the start');
 
   dom.input('bank-search', 'zzzz-no-such-question');
   const empty = dom.html();
   assert.ok(empty.includes('Nothing matched.'), 'an empty result set needs an empty state');
   assert.ok(empty.includes('<strong>0</strong> question'), 'and an honest count');
   dom.input('bank-search', '');
+});
+
+await check('both search boxes keep focus when cleared, and the caret when edited in the middle', async () => {
+  for (const [role, open] of [['cert-search', () => dom.click('go-home')], ['bank-search', () => dom.click('open-bank', { certId: 'aws-clf' })]]) {
+    open();
+    await tick();
+    dom.input(role, 'buxcket', 3);
+    assert.deepStrictEqual([dom.focused().dataset?.role, dom.focused().selectionStart, dom.focused().selectionEnd], [role, 3, 3],
+      `${role}: the caret must stay where the edit was made`);
+    dom.input(role, '');
+    assert.strictEqual(dom.focused().dataset?.role, role, `${role}: clearing the box must not drop focus`);
+  }
+  dom.click('go-home');
+  dom.click('toggle-theme');
+  assert.strictEqual(dom.focused(), document.body, 'a render must not focus the search box uninvited');
+  dom.click('toggle-theme');
 });
 
 await check('the bank certification picker switches banks through the select', async () => {
