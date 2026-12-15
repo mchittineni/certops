@@ -187,7 +187,7 @@ export const AWS_DVA_QUESTIONS_21 = [
     ],
     correctAnswers: ['D'],
     type: "single",
-    explanation: "Rules kept outside the handler can be called directly, and a mocked client removes the need for a deployed table, so the tests run locally in seconds. Testing against production puts live data at risk and still depends on the network. More memory does not remove the deployment, which takes most of the ten minutes. The guided deployment is another way of creating the same stack before each run.",
+    explanation: "If you keep the rules outside the handler and mock the DynamoDB client, the tests call the rules directly, need no deployed table and run locally in seconds. Testing against production puts live data at risk and still depends on the network. More memory does not remove the deployment, which takes most of the ten minutes. The guided deployment is another way of creating the same stack before each run.",
     referenceUrl: "https://docs.aws.amazon.com/lambda/latest/dg/testing-guide.html",
     tags: ["Lambda", "Unit Testing", "Mocks"]
   },
