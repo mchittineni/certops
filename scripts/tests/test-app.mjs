@@ -502,6 +502,16 @@ await check('completing the daily challenge scores by certification and records 
   assert.ok(home.includes('Replay today'), 'the card switches to replay');
 });
 
+await check('every navigation button has a name that survives the icon-only phone layout', () => {
+  dom.click('go-home');
+  const nav = /<nav class="nav-links"[^]*?<\/nav>/.exec(dom.html())[0];
+  for (const label of ['Certifications', 'Daily Challenge', 'Question Bank']) {
+    assert.ok(nav.includes(`<span class="nav-label">${label}</span>`), `${label} lost its label`);
+  }
+  assert.ok(nav.includes('aria-label="Switch to dark theme"'), 'the theme toggle needs a name');
+  assert.strictEqual(nav.match(/aria-current="page"/g).length, 1, 'exactly one current page');
+});
+
 await check('theme toggle persists', () => {
   const before = state.theme;
   dom.click('toggle-theme');
