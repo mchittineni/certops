@@ -252,7 +252,7 @@ await check('hard filter builds a hard-only exam session', async () => {
 
 await check('exam mode allows navigation, flagging, and answering', () => {
   const q = state.quiz.questions[0];
-  dom.click('toggle-option', { optionId: q.options[0].id });
+  dom.change('quiz-option', q.options[0].id);
   assert.deepStrictEqual(state.quiz.answers[q.id], [q.options[0].id]);
   dom.click('toggle-flag');
   assert.ok(state.quiz.flagged.has(q.id));
@@ -271,12 +271,12 @@ await check('single-choice replaces and multi-choice accumulates selections', ()
   dom.click('jump-question', { index: String(multiIdx) });
   const q = quiz.questions[multiIdx];
   // clear anything a previous flow selected on this question
-  for (const opt of (quiz.answers[q.id] || []).slice()) dom.click('toggle-option', { optionId: opt });
+  for (const opt of (quiz.answers[q.id] || []).slice()) dom.change('quiz-option', opt);
   assert.strictEqual((quiz.answers[q.id] || []).length, 0);
-  dom.click('toggle-option', { optionId: 'A' });
-  dom.click('toggle-option', { optionId: 'B' });
+  dom.change('quiz-option', 'A');
+  dom.change('quiz-option', 'B');
   assert.deepStrictEqual(quiz.answers[q.id].sort(), ['A', 'B']);
-  dom.click('toggle-option', { optionId: 'B' });
+  dom.change('quiz-option', 'B');
   assert.deepStrictEqual(quiz.answers[q.id], ['A'], 'clicking again deselects');
 });
 
@@ -306,7 +306,7 @@ await check('practice mode reveals the explanation only after Check Answer', asy
   assert.ok(dom.html().includes('Check Answer'));
   assert.ok(!dom.html().includes('explanation-box'));
   const q = state.quiz.questions[0];
-  dom.click('toggle-option', { optionId: q.correctAnswers[0] });
+  dom.change('quiz-option', q.correctAnswers[0]);
   dom.click('check-answer');
   const html = dom.html();
   assert.ok(html.includes('explanation-box'));
@@ -324,10 +324,10 @@ await check('quick quiz locks an answer once checked', async () => {
   assert.ok(state.quiz.questions.length <= 10, 'quick quiz is capped at 10 questions');
   const q = state.quiz.questions[0];
   const wrong = q.options.find(o => !q.correctAnswers.includes(o.id)).id;
-  dom.click('toggle-option', { optionId: wrong });
+  dom.change('quiz-option', wrong);
   dom.click('check-answer');
   assert.ok(state.quiz.locked.has(q.id));
-  dom.click('toggle-option', { optionId: q.correctAnswers[0] });
+  dom.change('quiz-option', q.correctAnswers[0]);
   assert.deepStrictEqual(state.quiz.answers[q.id], [wrong], 'locked answers cannot be changed');
   assert.strictEqual(state.quiz.results[0], false);
   assert.ok(!dom.html().includes('Flag for Review'), 'linear sessions hide flagging');
@@ -349,8 +349,8 @@ await check('adaptive mode escalates on correct answers and never repeats a ques
   while (state.view === 'quiz' && guard++ < 40) {
     const q = state.quiz.questions[state.quiz.currentIndex];
     seen.push(q.id);
-    dom.click('toggle-option', { optionId: q.correctAnswers[0] });
-    if (q.type === 'multiple') q.correctAnswers.slice(1).forEach(a => dom.click('toggle-option', { optionId: a }));
+    dom.change('quiz-option', q.correctAnswers[0]);
+    if (q.type === 'multiple') q.correctAnswers.slice(1).forEach(a => dom.change('quiz-option', a));
     dom.click('check-answer');
     if (state.quiz.level === 'hard') break;
     dom.click('next-question');
@@ -369,7 +369,7 @@ await check('adaptive mode falls back down after wrong answers', async () => {
   while (state.view === 'quiz' && guard++ < 6) {
     const q = state.quiz.questions[state.quiz.currentIndex];
     const wrong = q.options.find(o => !q.correctAnswers.includes(o.id)).id;
-    dom.click('toggle-option', { optionId: wrong });
+    dom.change('quiz-option', wrong);
     dom.click('check-answer');
     if (state.quiz.level === 'easy') break;
     dom.click('next-question');
@@ -482,8 +482,8 @@ await check('completing the daily challenge scores by certification and records 
   let guard = 0;
   while (state.view === 'quiz' && guard++ < 20) {
     const q = state.quiz.questions[state.quiz.currentIndex];
-    dom.click('toggle-option', { optionId: q.correctAnswers[0] });
-    if (q.type === 'multiple') q.correctAnswers.slice(1).forEach(a => dom.click('toggle-option', { optionId: a }));
+    dom.change('quiz-option', q.correctAnswers[0]);
+    if (q.type === 'multiple') q.correctAnswers.slice(1).forEach(a => dom.change('quiz-option', a));
     dom.click('check-answer');
     if (state.view === 'quiz') dom.click('next-question');
   }
@@ -648,6 +648,57 @@ await check('Enter and Space belong to a focused button, and flip the card other
   dom.click('go-home');
 });
 
+await check('options are native inputs that keep focus, and a new question takes it', async () => {
+  dom.click('open-cert', { certId: 'aws-saa' });
+  await tick();
+  dom.click('set-quiz-difficulty', { difficulty: 'mixed' });
+  dom.click('start-quiz', { mode: 'practice' });
+  await tick();
+  const { quiz } = state;
+  const onHeading = () => dom.focused().tagName === 'H1' && 'data-question-heading' in dom.focused().attrs;
+  assert.ok(onHeading(), 'starting a quiz focuses the question heading');
+
+  const q = quiz.questions[0];
+  const inputs = dom.appEl.querySelectorAll('[data-role="quiz-option"]');
+  assert.strictEqual(inputs.length, q.options.length);
+  assert.ok(inputs.every(i => i.tagName === 'INPUT' && i.type === (q.type === 'multiple' ? 'checkbox' : 'radio')));
+  assert.ok(/<fieldset[^]*<legend>/.test(dom.html()), 'the options need a group name');
+
+  const id = q.options[1].id;
+  dom.focus(`[data-option-id="${id}"]`);
+  dom.change('quiz-option', id);
+  assert.strictEqual(dom.focused().dataset.optionId, id, 'selecting an option keeps focus on it');
+  assert.ok('checked' in dom.focused().attrs);
+
+  dom.click('check-answer');
+  assert.strictEqual(dom.focused().dataset.action, 'next-question', 'the options are disabled now, so focus moves on');
+  assert.ok(dom.announced().includes(`correct answer: ${q.correctAnswers.join(', ')}`), 'the result is announced');
+  assert.ok(dom.appEl.querySelectorAll('[data-role="quiz-option"]').every(i => i.disabled), 'a checked answer is final');
+
+  dom.click('next-question');
+  assert.ok(onHeading(), 'Next focuses the new question');
+  dom.click('prev-question');
+  assert.ok(onHeading(), 'Previous does too');
+  dom.click('go-home');
+});
+
+await check('arrow keys on a radio button do not change question, letters still answer', async () => {
+  dom.click('open-cert', { certId: 'aws-saa' });
+  await tick();
+  dom.click('start-quiz', { mode: 'exam' });
+  await tick();
+  const { quiz } = state;
+  quiz.currentIndex = quiz.questions.findIndex(q => q.type !== 'multiple');
+  const start = quiz.currentIndex;
+  dom.change('quiz-option', 'A');
+  dom.focus('[data-option-id="A"]');
+  dom.key('ArrowRight');
+  assert.strictEqual(quiz.currentIndex, start, 'the arrow belongs to the radio group');
+  dom.key('b');
+  assert.deepStrictEqual(quiz.answers[quiz.questions[start].id], ['B']);
+  dom.click('go-home');
+});
+
 await check('keydowns outside a quiz or deck are ignored', () => {
   dom.click('go-home');
   const before = dom.html();
@@ -686,7 +737,7 @@ await check('both search boxes keep focus when cleared, and the caret when edite
   }
   dom.click('go-home');
   dom.click('toggle-theme');
-  assert.strictEqual(dom.focused(), document.body, 'a render must not focus the search box uninvited');
+  assert.notStrictEqual(dom.focused().dataset?.role, 'cert-search', 'a render must not focus the search box uninvited');
   dom.click('toggle-theme');
 });
 

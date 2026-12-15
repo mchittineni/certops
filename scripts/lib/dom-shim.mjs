@@ -81,12 +81,13 @@ export function installDomShim() {
     parentElement: { classes: new Set(), classList: { add(c) { timerBox.parentElement.classes.add(c); } } }
   };
 
+  const announcer = { textContent: '' };
   const body = { matches: () => false };
   globalThis.document = {
     body,
     activeElement: body,
     documentElement: { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } },
-    getElementById: id => (id === 'app' ? appEl : null),
+    getElementById: id => ({ app: appEl, announcer })[id] || null,
     querySelector: selector =>
       (String(selector).includes('.timer-box') && appEl.innerHTML.includes('timer-box') ? timerBox : null),
     addEventListener(type, fn) { (listeners.document[type] ||= []).push(fn); }
@@ -118,12 +119,13 @@ export function installDomShim() {
       for (const fn of listeners.app.click || []) fn({ target: el, preventDefault() {} });
     },
     /**
-     * `on` is the tag name the key lands on; `modifiers` holds metaKey, ctrlKey or
+     * The key lands on the focused element, or on a bare element of tag `on`; `modifiers` holds metaKey, ctrlKey or
      * altKey. Returns whether the app prevented the browser's default action.
      */
     key(k, code = '', { on = 'body', ...modifiers } = {}) {
       let prevented = false;
-      const target = { matches: selector => selector.split(',').some(s => s.trim() === on) };
+      const focused = document.activeElement;
+      const target = on === 'body' && focused !== body ? focused : { matches: selector => selector.split(',').some(s => s.trim() === on) };
       for (const fn of listeners.document.keydown || []) {
         fn({ key: k, code, metaKey: false, ctrlKey: false, altKey: false, ...modifiers, preventDefault() { prevented = true; }, target });
       }
@@ -132,7 +134,7 @@ export function installDomShim() {
     /** A keypress that landed inside a text field — the app must ignore it. */
     keyInInput(k) {
       for (const fn of listeners.document.keydown || []) {
-        fn({ key: k, code: '', preventDefault() {}, target: { matches: () => true } });
+        fn({ key: k, code: '', preventDefault() {}, target: { matches: s => s.split(',').some(x => x.trim() === 'input') } });
       }
     },
     /** Type into a text field, leaving the caret at `caret` (the end by default). */
@@ -162,6 +164,7 @@ export function installDomShim() {
       return el;
     },
     focused: () => document.activeElement,
+    announced: () => announcer.textContent,
     cleanup() { intervals.clear(); }
   };
 }
