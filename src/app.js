@@ -45,7 +45,7 @@ function navbar() {
   return `
     <header class="navbar">
       <div class="navbar-inner">
-        <a href="#" class="brand" data-action="go-home">
+        <a href="#" class="brand" data-action="go-home" aria-label="CertOps home">
           <div class="brand-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 5l6 7-6 7"></path>
@@ -53,14 +53,14 @@ function navbar() {
               <circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"></circle>
             </svg>
           </div>
-          <span>Cert<span class="brand-light">Ops</span></span>
+          <span class="brand-name">Cert<span class="brand-light">Ops</span></span>
           <span class="brand-badge">CERT PREP</span>
         </a>
-        <nav class="nav-links">
-          <button class="nav-btn ${state.view === 'home' ? 'active' : ''}" data-action="go-home">${icon.home} Certifications</button>
-          <button class="nav-btn nav-btn-daily" data-action="start-daily">${icon.bolt} Daily Challenge</button>
-          <button class="nav-btn ${state.view === 'bank' ? 'active' : ''}" data-action="open-bank">${icon.book} Question Bank</button>
-          <button class="theme-toggle" data-action="toggle-theme" title="Toggle light/dark theme">${state.theme === 'dark' ? '☀️' : '🌙'}</button>
+        <nav class="nav-links" aria-label="Main">
+          <button class="nav-btn ${state.view === 'home' ? 'active' : ''}" data-action="go-home" title="Certifications" ${state.view === 'home' ? 'aria-current="page"' : ''}>${icon.home} <span class="nav-label">Certifications</span></button>
+          <button class="nav-btn nav-btn-daily" data-action="start-daily" title="Daily Challenge">${icon.bolt} <span class="nav-label">Daily Challenge</span></button>
+          <button class="nav-btn ${state.view === 'bank' ? 'active' : ''}" data-action="open-bank" title="Question Bank" ${state.view === 'bank' ? 'aria-current="page"' : ''}>${icon.book} <span class="nav-label">Question Bank</span></button>
+          <button class="theme-toggle" data-action="toggle-theme" title="Toggle light/dark theme" aria-label="Switch to ${state.theme === 'dark' ? 'light' : 'dark'} theme">${state.theme === 'dark' ? '☀️' : '🌙'}</button>
         </nav>
       </div>
     </header>
