@@ -117,10 +117,17 @@ export function installDomShim() {
       const el = { dataset: { action, ...dataset }, tagName: 'BUTTON', disabled: false, closest: () => el };
       for (const fn of listeners.app.click || []) fn({ target: el, preventDefault() {} });
     },
-    key(k, code = '') {
+    /**
+     * `on` is the tag name the key lands on; `modifiers` holds metaKey, ctrlKey or
+     * altKey. Returns whether the app prevented the browser's default action.
+     */
+    key(k, code = '', { on = 'body', ...modifiers } = {}) {
+      let prevented = false;
+      const target = { matches: selector => selector.split(',').some(s => s.trim() === on) };
       for (const fn of listeners.document.keydown || []) {
-        fn({ key: k, code, preventDefault() {}, target: { matches: () => false } });
+        fn({ key: k, code, metaKey: false, ctrlKey: false, altKey: false, ...modifiers, preventDefault() { prevented = true; }, target });
       }
+      return prevented;
     },
     /** A keypress that landed inside a text field — the app must ignore it. */
     keyInInput(k) {

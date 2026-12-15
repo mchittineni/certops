@@ -603,6 +603,41 @@ await check('ArrowRight checks the answer first in a mode that shows feedback', 
   dom.click('go-home');
 });
 
+await check('browser shortcuts with a modifier key never answer a question', async () => {
+  dom.click('open-cert', { certId: 'aws-saa' });
+  await tick();
+  dom.click('start-quiz', { mode: 'exam' });
+  await tick();
+  const quiz = state.quiz;
+  for (const modifier of ['metaKey', 'ctrlKey', 'altKey']) {
+    dom.key('c', 'KeyC', { [modifier]: true });
+    dom.key('ArrowRight', 'ArrowRight', { [modifier]: true });
+    assert.deepStrictEqual(quiz.answers, {}, `${modifier}+C must not select option C`);
+    assert.strictEqual(quiz.currentIndex, 0, `${modifier}+ArrowRight must not advance`);
+  }
+  dom.key('c', 'KeyC');
+  assert.deepStrictEqual(Object.values(quiz.answers), [['C']], 'plain C still answers');
+  dom.click('go-home');
+});
+
+await check('Enter and Space belong to a focused button, and flip the card otherwise', async () => {
+  dom.click('open-cert', { certId: 'aws-saa' });
+  await tick();
+  dom.click('open-flashcards');
+  await tick();
+  dom.click('start-cards', { dueOnly: '0' });
+  for (const [k, code] of [[' ', 'Space'], ['Enter', 'Enter']]) {
+    for (const on of ['button', 'a']) {
+      assert.strictEqual(dom.key(k, code, { on }), false, `${code} on <${on}> must reach the browser`);
+      assert.strictEqual(state.cards.revealed, false, `${code} on <${on}> must not flip the card`);
+    }
+    assert.strictEqual(dom.key(k, code, { on: 'div' }), true);
+    assert.strictEqual(state.cards.revealed, true, `${code} elsewhere flips the card`);
+    dom.click('flip-card');
+  }
+  dom.click('go-home');
+});
+
 await check('keydowns outside a quiz or deck are ignored', () => {
   dom.click('go-home');
   const before = dom.html();
