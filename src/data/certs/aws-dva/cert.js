@@ -1,10 +1,10 @@
 /**
- * AWS Certified Developer - Associate (DVA-C02) — exam blueprint.
+ * AWS Certified Developer - Associate (DVA-C03) — exam blueprint.
  */
 export default {
   "id": "aws-dva",
   "provider": "AWS",
-  "code": "DVA-C02",
+  "code": "DVA-C03",
   "title": "AWS Certified Developer - Associate",
   "category": "Cloud Engineering",
   "tier": "associate",
@@ -17,13 +17,13 @@ export default {
   "passingScore": 720,
   "maxScore": 1000,
   "defaultTimeMinutes": 130,
-  "blueprintSource": "https://d1.awsstatic.com/training-and-certification/docs-dev-associate/AWS-Certified-Developer-Associate_Exam-Guide.pdf",
+  "blueprintSource": "https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03.html",
   "blueprintVerified": true,
   "domains": [
     {
       "id": "d1",
       "name": "Development with AWS Services",
-      "weight": 32
+      "weight": 30
     },
     {
       "id": "d2",
@@ -32,13 +32,13 @@ export default {
     },
     {
       "id": "d3",
-      "name": "Deployment",
-      "weight": 24
+      "name": "Testing and Deployment",
+      "weight": 22
     },
     {
       "id": "d4",
       "name": "Troubleshooting and Optimization",
-      "weight": 18
+      "weight": 22
     }
   ]
 };
