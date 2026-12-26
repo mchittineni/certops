@@ -682,6 +682,7 @@ button {
 }
 
 .option-text {
+  min-width: 0;
   font-size: 0.95rem;
   line-height: 1.5;
   color: var(--text-main);
@@ -1781,6 +1782,15 @@ kbd,
   font-size: 0.88em;
   font-weight: 400;
 }
+
+/* Let long flags, resource names and other unbroken tokens fit narrow screens. */
+.question-scenario,
+.question-prompt,
+.option-text,
+.explanation-text,
+.bank-item,
+.missed-item,
+.flashcard { overflow-wrap: anywhere; }
 
 /* keep the long-form reading measure near 65 characters */
 .question-scenario,
