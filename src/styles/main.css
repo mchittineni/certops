@@ -1792,6 +1792,9 @@ kbd,
 .missed-item,
 .flashcard { overflow-wrap: anywhere; }
 
+/* The rule above would let these labels shrink and break inside the word. */
+.diff-pill { flex-shrink: 0; }
+
 /* keep the long-form reading measure near 65 characters */
 .question-scenario,
 .explanation-text,
