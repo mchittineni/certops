@@ -69,6 +69,7 @@ export function renderResults(state) {
         ${mins}m ${secs}s
       </p>
 
+      ${r.timeoutMessage ? `<p class="results-sub"><strong>${escapeHtml(r.timeoutMessage)}</strong></p>` : ''}
       <div class="score-badge ${r.passed ? 'passed' : 'failed'}">
         <span class="score-val">${r.scaledScore}</span>
         <span class="score-label">${r.passed ? 'PASSED' : 'NEEDS STUDY'}</span>

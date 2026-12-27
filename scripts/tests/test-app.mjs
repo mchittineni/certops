@@ -549,13 +549,43 @@ await check('the exam clock ticks down, turns urgent in the last minute, and aut
   assert.strictEqual(dom.timerBox.textContent, '00:45');
   assert.ok(dom.timerBox.parentElement.classes.has('urgent'), 'the last minute must be marked urgent');
 
+  dom.change('quiz-option', 'A');
   // Then past zero — the session submits itself rather than running negative.
   dom.advanceSeconds(46);
   assert.strictEqual(state.view, 'results', 'an expired clock must submit the attempt');
   assert.ok(state.results, 'expiry still has to produce a score');
   assert.strictEqual(state.results.total, quiz.plannedCount, 'unanswered questions score as wrong, not dropped');
+  const message = `Time ran out. ${quiz.questions.length - 1} unanswered questions counted as wrong.`;
+  assert.ok(dom.html().includes(message), 'show the blank count on the results page');
+  assert.strictEqual(dom.announced(), message);
+  dom.click('toggle-theme');
+  assert.ok(dom.html().includes(message), 'the notice survives a theme change');
+  dom.click('toggle-theme');
   dom.advanceSeconds(5);
   assert.strictEqual(state.view, 'results', 'the timer must be stopped, not still firing');
+});
+
+await check('exam timeout distinguishes one blank, no blanks and manual submission', async () => {
+  for (const blanks of [1, 0]) {
+    dom.click('retake-quiz');
+    await tick();
+    const quiz = state.quiz;
+    for (const q of quiz.questions) quiz.answers[q.id] = ['A'];
+    if (blanks) quiz.answers[quiz.questions[0].id] = [];
+    dom.advanceSeconds(quiz.timeRemainingSeconds);
+    const message = blanks
+      ? 'Time ran out. 1 unanswered question counted as wrong.'
+      : 'Time ran out. You answered all questions.';
+    assert.ok(dom.html().includes(message));
+    assert.strictEqual(dom.announced(), message);
+  }
+
+  dom.click('retake-quiz');
+  await tick();
+  dom.click('submit-quiz');
+  assert.strictEqual(state.view, 'results');
+  assert.ok(!dom.html().includes('Time ran out'));
+  assert.ok(!dom.announced().includes('Time ran out'));
 });
 
 await check('practice mode counts up and never expires', async () => {
