@@ -455,6 +455,25 @@ await check('bank filters by certification, difficulty, domain, and search', asy
   assert.ok(!/data-action="set-bank-cert"/.test(html), '52 chips would not fit — must be a select');
 });
 
+await check('the home challenge card keeps an active streak while today is pending', () => {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const key = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+  localStorage.setItem('certops_daily', JSON.stringify({ [key]: { correct: 8, total: 10, percentage: 80 } }));
+  dom.click('go-home');
+  const home = dom.html();
+  assert.ok(home.includes('1-day streak: complete today'), 'pending daily badge should explain how to keep the streak');
+  assert.ok(home.includes('Start challenge'), 'today has not been completed');
+  const theme = state.theme;
+  dom.click('toggle-theme');
+  assert.notStrictEqual(state.theme, theme);
+  assert.ok(dom.html().includes('1-day streak: complete today'));
+  dom.click('toggle-theme');
+  assert.strictEqual(state.theme, theme);
+  localStorage.removeItem('certops_daily');
+  dom.click('go-home');
+});
+
 await check('daily challenge builds a bounded multi-certification session', async () => {
   dom.click('start-daily');
   await tick();

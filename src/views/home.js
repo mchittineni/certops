@@ -110,7 +110,7 @@ function renderDailyCard(live) {
             ? `You scored <strong>${done.correct}/${done.total}</strong> (${done.percentage}%). A new challenge unlocks tomorrow — replay today's any time.`
             : 'The same set for everyone today, drawn from three certifications at random. Instant feedback, no timer pressure.'}
         </p>
-        ${streak ? `<div class="streak-badge">🔥 ${streak}-day streak</div>` : ''}
+        ${streak ? `<div class="streak-badge">🔥 ${streak}-day streak${done ? "" : ": complete today’s challenge to keep it"}</div>` : ''}
       </div>
       <div class="daily-action">
         <button class="btn-primary btn-lg" data-action="start-daily" ${eligible.length ? '' : 'disabled'}>

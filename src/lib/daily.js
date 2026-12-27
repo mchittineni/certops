@@ -61,7 +61,7 @@ export function recordDailyResult(result, key = todayKey()) {
   }
 }
 
-/** Consecutive days completed, counting back from today. */
+/** Consecutive days completed, allowing today to be pending. */
 export function dailyStreak(now = new Date()) {
   let all;
   try {
@@ -71,6 +71,7 @@ export function dailyStreak(now = new Date()) {
   }
   let streak = 0;
   const cursor = new Date(now);
+  if (!all[todayKey(cursor)]) cursor.setDate(cursor.getDate() - 1);
   while (all[todayKey(cursor)]) {
     streak++;
     cursor.setDate(cursor.getDate() - 1);
