@@ -212,6 +212,12 @@ function finishQuiz(timeUp = false) {
   }
   const results = scoreSession(quiz);
   results.timeUp = timeUp;
+  if (timeUp) {
+    const blanks = quiz.questions.filter(q => !quiz.answers[q.id]?.length).length;
+    results.timeoutMessage = blanks
+      ? `Time ran out. ${blanks} unanswered question${blanks === 1 ? '' : 's'} counted as wrong.`
+      : 'Time ran out. You answered all questions.';
+  }
   state.results = results;
   recordAttempt({
     certId: results.certId,
@@ -228,6 +234,7 @@ function finishQuiz(timeUp = false) {
   if (results.mode === 'daily') recordDailyResult(results);
   state.view = 'results';
   render();
+  announce(results.timeoutMessage || '');
 }
 
 /**
