@@ -44,7 +44,7 @@ export function renderBank(state, content) {
   if (bank.search.trim()) {
     const needle = bank.search.trim().toLowerCase();
     items = items.filter(q =>
-      [q.title, q.scenario, q.question, q.explanation, ...(q.tags || [])]
+      [q.title, q.scenario, q.question, ...q.options.map(opt => opt.text), q.explanation, ...(q.tags || [])]
         .join(' ').toLowerCase().includes(needle)
     );
   }
