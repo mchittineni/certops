@@ -706,6 +706,14 @@ await check('keydowns outside a quiz or deck are ignored', () => {
   assert.strictEqual(dom.html(), before, 'the landing page has no keyboard actions');
 });
 
+await check('bank search finds a word that appears only in an answer option', async () => {
+  dom.click('open-bank', { certId: 'aws-saa' });
+  await tick();
+  dom.input('bank-search', 'Upfront');
+  assert.ok(dom.html().includes('Purchasing Option for Interruptible Batch Processing'));
+  dom.input('bank-search', '');
+});
+
 await check('the bank search box filters, resets the page, and keeps the caret', async () => {
   dom.click('open-bank', { certId: 'aws-clf' });
   await tick();
