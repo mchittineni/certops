@@ -230,6 +230,39 @@ await check('a chunk that fails to load shows an error view, and recovers on ret
   dom.click('go-home');
 });
 
+await check('a failed load does not hide a cached Question Bank', async () => {
+  const { CONTENT_REGISTRY } = await import('../../src/data/registry.generated.js');
+  const { loadCertContent } = await import('../../src/data/loader.js');
+  const { escapeHtml } = await import('../../src/views/ui.js');
+  const { questions } = await loadCertContent('aws-clf');
+  const title = escapeHtml(questions[0].title);
+  dom.click('open-bank', { certId: 'aws-clf' });
+  await tick();
+  assert.ok(dom.html().includes(title));
+  dom.click('go-home');
+
+  const real = CONTENT_REGISTRY['aws-dva'];
+  try {
+    CONTENT_REGISTRY['aws-dva'] = {
+      questions: [{ path: 'broken', load: async () => { throw new Error('Missing pack'); } }],
+      flashcards: []
+    };
+    dom.click('open-cert', { certId: 'aws-dva' });
+    await tick();
+    assert.ok(dom.html().includes('Missing pack'), 'the new certification failed to load');
+
+    // Use the top navigation directly. Going home would clear the error.
+    dom.click('open-bank');
+    await tick();
+    assert.strictEqual(state.bank.certId, 'aws-clf');
+    assert.ok(dom.html().includes(title), 'the cached question is visible again');
+    assert.strictEqual(state.error, null);
+  } finally {
+    CONTENT_REGISTRY['aws-dva'] = real;
+    dom.click('go-home');
+  }
+});
+
 await check('opening a module lazy-loads content and shows all five difficulty options', async () => {
   dom.click('open-cert', { certId: 'aws-saa' });
   await tick();
@@ -642,6 +675,42 @@ await check('quiz keyboard shortcuts answer, check, and navigate', async () => {
   assert.deepStrictEqual(quiz.answers[q.id], [q.options[0].id], 'a letter with no matching option does nothing');
   dom.keyInInput(q.options[1].id);
   assert.deepStrictEqual(quiz.answers[q.id], [q.options[0].id], 'typing in a text field must not answer the question');
+  dom.click('go-home');
+});
+
+await check('ArrowRight cannot lock an unanswered adaptive exam question', async () => {
+  dom.click('open-cert', { certId: 'aws-saa' });
+  await tick();
+  dom.click('set-quiz-difficulty', { difficulty: 'adaptive' });
+  dom.click('start-quiz', { mode: 'exam' });
+  await tick();
+  const quiz = state.quiz;
+  const q = quiz.questions[0];
+  for (let i = 0; i < 5; i++) dom.key('ArrowRight');
+  assert.strictEqual(quiz.currentIndex, 0);
+  assert.strictEqual(quiz.questions.length, 1);
+  assert.strictEqual(quiz.locked.size, 0);
+  assert.strictEqual(quiz.results.length, 0);
+  assert.strictEqual(quiz.level, 'medium');
+
+  for (const option of q.correctAnswers) dom.change('quiz-option', option);
+  dom.key('ArrowRight');
+  assert.strictEqual(quiz.currentIndex, 1);
+  assert.ok(quiz.locked.has(q.id));
+  assert.strictEqual(quiz.results[0], true);
+  dom.click('go-home');
+});
+
+await check('ArrowRight can still skip an unanswered question in a normal exam', async () => {
+  dom.click('open-cert', { certId: 'aws-saa' });
+  await tick();
+  dom.click('set-quiz-difficulty', { difficulty: 'mixed' });
+  dom.click('start-quiz', { mode: 'exam' });
+  await tick();
+  dom.key('ArrowRight');
+  assert.strictEqual(state.quiz.currentIndex, 1);
+  dom.key('ArrowLeft');
+  assert.strictEqual(state.quiz.currentIndex, 0);
   dom.click('go-home');
 });
 
