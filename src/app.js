@@ -170,6 +170,7 @@ function advance() {
   if (!q) return;
 
   if (isLinear(quiz)) {
+    if (!quiz.answers[q.id]?.length) return;
     quiz.locked.add(q.id);
     quiz.results[quiz.currentIndex] = isCorrect(q, quiz.answers[q.id]);
   }
@@ -354,10 +355,8 @@ function gradeCard(grade) {
 /* ------------------------------------------------------------------ helpers */
 
 async function ensureContent(certId) {
-  const cached = getCachedCertContent(certId);
-  if (cached) return cached;
   try {
-    const content = await loadCertContent(certId);
+    const content = getCachedCertContent(certId) || await loadCertContent(certId);
     state.error = null;
     return content;
   } catch (err) {
