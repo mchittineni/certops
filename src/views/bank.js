@@ -1,6 +1,7 @@
 import { CERTIFICATIONS, CATEGORIES } from '../data/catalog.generated.js';
 import { CONTENT_MANIFEST } from '../data/manifest.generated.js';
 import { countByDifficulty } from '../lib/select.js';
+import { searchMatcher } from '../lib/search.js';
 import { icon, difficultyFilter, difficultyPill, escapeHtml, spinner } from './ui.js';
 import { certIcon } from './brand.js';
 
@@ -41,12 +42,12 @@ export function renderBank(state, content) {
   let items = content.questions;
   if (bank.difficulty !== 'mixed') items = items.filter(q => q.difficulty === bank.difficulty);
   if (bank.domainId) items = items.filter(q => q.domainId === bank.domainId);
-  if (bank.search.trim()) {
-    const needle = bank.search.trim().toLowerCase();
-    items = items.filter(q =>
+  const matches = searchMatcher(bank.search);
+  if (matches) {
+    items = items.filter(q => matches(
       [q.title, q.scenario, q.question, ...q.options.map(opt => opt.text), q.explanation, ...(q.tags || [])]
-        .join(' ').toLowerCase().includes(needle)
-    );
+        .join(' ')
+    ));
   }
 
   const pages = Math.max(1, Math.ceil(items.length / bank.perPage));

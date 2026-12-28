@@ -1,6 +1,7 @@
 import { CERTIFICATIONS, CATEGORIES, PROVIDERS, TIERS } from '../data/catalog.generated.js';
 import { CONTENT_MANIFEST, CONTENT_TOTALS } from '../data/manifest.generated.js';
 import { getCertSummary, getAttempts } from '../lib/progress.js';
+import { searchMatcher } from '../lib/search.js';
 import { getDailyResult, dailyStreak, DAILY_SIZE } from '../lib/daily.js';
 import { icon, progressBar, escapeHtml } from './ui.js';
 import { providerIcon, certIcon, disciplineIcon, roleIcon } from './brand.js';
@@ -45,10 +46,8 @@ function applyFilters(state, live) {
   if (state.category !== 'all') certs = certs.filter(c => c.category === state.category);
   if (state.provider !== 'all') certs = certs.filter(c => c.provider === state.provider);
   if (state.tier !== 'all') certs = certs.filter(c => c.tier === state.tier);
-  if (state.certSearch.trim()) {
-    const needle = state.certSearch.trim().toLowerCase();
-    certs = certs.filter(c => `${c.title} ${c.code} ${c.provider} ${c.category}`.toLowerCase().includes(needle));
-  }
+  const matches = searchMatcher(state.certSearch);
+  if (matches) certs = certs.filter(c => matches(`${c.title} ${c.code} ${c.provider} ${c.category}`));
   return certs;
 }
 

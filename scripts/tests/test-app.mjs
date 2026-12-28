@@ -832,6 +832,18 @@ await check('bank search finds a word that appears only in an answer option', as
   dom.input('bank-search', '');
 });
 
+await check('bank search matches all words across the title and answer options in either order', async () => {
+  dom.click('open-bank', { certId: 'aws-saa' });
+  await tick();
+  for (const query of ['upfront interruptible', '  Interruptible   UPFRONT  ']) {
+    dom.input('bank-search', query);
+    assert.ok(dom.html().includes('Purchasing Option for Interruptible Batch Processing'));
+  }
+  dom.input('bank-search', 'upfront zzzz-no-such-question');
+  assert.ok(dom.html().includes('Nothing matched.'));
+  dom.input('bank-search', '');
+});
+
 await check('the bank search box filters, resets the page, and keeps the caret', async () => {
   dom.click('open-bank', { certId: 'aws-clf' });
   await tick();
@@ -885,6 +897,20 @@ await check('the catalogue search box narrows the certification grid', () => {
   assert.ok(!/Cloud Practitioner/.test(html), 'non-matching certifications go');
   dom.input('cert-search', '');
   assert.ok(dom.html().includes('Cloud Practitioner'), 'clearing the search restores the catalogue');
+});
+
+await check('catalogue search requires every word regardless of order', () => {
+  dom.click('go-home');
+  for (const query of ['aws architect', 'Architect  AWS']) {
+    dom.input('cert-search', query);
+    const html = dom.html();
+    assert.ok(html.includes('data-cert-id="aws-saa"'));
+    assert.ok(html.includes('data-cert-id="aws-sap"'));
+    assert.ok(!html.includes('data-cert-id="aws-clf"'), 'AWS by itself is not enough');
+  }
+  dom.input('cert-search', '   ');
+  assert.ok(dom.html().includes('data-cert-id="aws-clf"'), 'whitespace does not narrow the catalogue');
+  dom.input('cert-search', '');
 });
 
 await check('bank pagination moves between pages and clamps at the first', async () => {
