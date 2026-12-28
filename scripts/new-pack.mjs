@@ -54,7 +54,7 @@ const items = Array.from({ length: count }, (_, i) => {
     difficulty: '${difficulty}',
     certId: '${certId}',
     domainId: '${domain.id}',
-    domainName: '${domain.name}',
+    domainName: ${JSON.stringify(domain.name)},
     title: 'TODO short title ${i + 1}',
     scenario: 'TODO scenario ${i + 1}: the situation the candidate is presented with.',
     question: 'TODO question ${i + 1}: what is actually being asked?',

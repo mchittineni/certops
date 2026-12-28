@@ -47,7 +47,8 @@ function checkMarkup(item, where, fields) {
 
 /** TODO placeholders are fine while a certification is 'planned' and fatal once it is 'live'. */
 function checkUnfilled(item, where, cert, fields) {
-  const unfilled = fields.filter(f => /^\s*TODO/i.test(String(item[f] || '')) || String(item[f] || '').includes('https://TODO'));
+  const isTodo = value => /^\s*TODO/i.test(String(value || '')) || String(value || '').includes('https://TODO');
+  const unfilled = fields.filter(f => [].concat(item[f]).some(isTodo));   // tags is a list
   if (!unfilled.length) return;
   const msg = `unfilled template field(s): ${unfilled.join(', ')}`;
   if (cert.status === 'live') err(where, msg + ' — a live certification cannot ship TODO content');
@@ -87,10 +88,13 @@ function validateQuestion(q, where, cert) {
   if (String(q.explanation).length < 80) warn(where, 'explanation is shorter than 80 characters');
   if (q.referenceUrl && !/^https:\/\//.test(q.referenceUrl)) err(where, 'referenceUrl must be https');
   if (q.tags && !Array.isArray(q.tags)) err(where, 'tags must be an array');
-  checkUnfilled(q, where, cert, ['title', 'scenario', 'question', 'explanation', 'referenceUrl']);
+  checkUnfilled(q, where, cert, ['title', 'scenario', 'question', 'explanation', 'referenceUrl', 'tags']);
   checkMarkup(q, where, ['title', 'scenario', 'question', 'explanation']);
   if (Array.isArray(q.options)) {
-    for (const o of q.options) checkMarkup(o, `${where} option ${o.id}`, ['text']);
+    for (const o of q.options) {
+      checkUnfilled(o, `${where} option ${o.id}`, cert, ['text']);
+      checkMarkup(o, `${where} option ${o.id}`, ['text']);
+    }
   }
 }
 
@@ -102,7 +106,7 @@ function validateFlashcard(c, where, cert) {
   if (!DIFFICULTIES.includes(c.difficulty)) err(where, `difficulty must be one of ${DIFFICULTIES.join('|')}`);
   if (!cert.domains.some(d => d.id === c.domainId)) err(where, `domainId "${c.domainId}" is not a domain of ${cert.id}`);
   if (String(c.back).length < 40) warn(where, 'back of card is shorter than 40 characters');
-  checkUnfilled(c, where, cert, ['front', 'back']);
+  checkUnfilled(c, where, cert, ['front', 'hint', 'back', 'tags']);
   checkMarkup(c, where, ['front', 'hint', 'back']);
 }
 

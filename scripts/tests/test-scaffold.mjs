@@ -69,6 +69,21 @@ try {
     assert.ok(pack.trimEnd().endsWith('export default ZZ_SCAFFOLD_TEST_QUESTIONS_1;'), 'pack must default-export');
   });
 
+  check('a domain name with quotes still gives a pack that loads', () => {
+    const certFile = `${DIR}/cert.js`;
+    const original = fs.readFileSync(certFile, 'utf8');
+    const name = `Google Cloud's "gen AI" \\ offerings`;
+    fs.writeFileSync(certFile, original.replace('"TODO Domain 1"', JSON.stringify(name)));
+    try {
+      run('scripts/new-pack.mjs', ['--cert', ID, '--kind', 'questions', '--count', '1']);
+      const print = `import(${JSON.stringify(`./${DIR}/questions/pack-2.js`)}).then(m => console.log(m.default[0].domainName))`;
+      assert.strictEqual(run('--input-type=module', ['-e', print]).trim(), name);
+    } finally {
+      fs.writeFileSync(certFile, original);
+      fs.rmSync(`${DIR}/questions/pack-2.js`, { force: true });
+    }
+  });
+
   check('empty packs are kept out of the registry', () => {
     fs.writeFileSync(`${DIR}/flashcards/pack-1.js`, 'export default [];\n');
     run('scripts/build-content-index.mjs');
@@ -94,6 +109,55 @@ try {
       assert.ok(e.stdout.includes('cannot ship TODO content'), e.stdout);
     }
     assert.ok(failed, 'validator should exit non-zero');
+  });
+
+  check('a TODO in an option, a hint or a tag is found', () => {
+    const certFile = `${DIR}/cert.js`;
+    const live = fs.readFileSync(certFile, 'utf8');
+    const questions = `${DIR}/questions/pack-1.js`;
+    const flashcards = `${DIR}/flashcards/pack-1.js`;
+    fs.rmSync(flashcards);
+    run('scripts/new-pack.mjs', ['--cert', ID, '--kind', 'flashcards', '--count', '2']);
+    const validate = () => {
+      try { return { ok: true, out: run('scripts/validate-content.mjs', ['--verbose']) }; }
+      catch (e) { return { ok: false, out: e.stdout }; }
+    };
+    const edit = (file, fn) => fs.writeFileSync(file, fn(fs.readFileSync(file, 'utf8')));
+
+    // Fill in both templates. The domain name has to stay equal to the one in cert.js.
+    for (const file of [questions, flashcards]) {
+      edit(file, text => text.replaceAll('https://TODO', 'https://example.com')
+        .split('\n').map(line => (line.includes('domainName') ? line : line.replaceAll('TODO', 'Real'))).join('\n'));
+    }
+    run('scripts/build-content-index.mjs');
+    const clean = validate();
+    assert.ok(clean.ok, clean.out);
+
+    // The first question and card get one TODO each, the last ones another.
+    const replaceLast = (text, from, to) => {
+      const at = text.lastIndexOf(from);
+      assert.ok(at >= 0, `not in the template: ${from}`);
+      return text.slice(0, at) + to + text.slice(at + from.length);
+    };
+    edit(questions, text => replaceLast(text.replace("'Real option C'", "'TODO option C'"), "tags: ['Real']", "tags: ['aws', 'TODO']"));
+    edit(flashcards, text => replaceLast(text.replace("hint: 'Real", "hint: 'TODO"), "tags: ['Real']", "tags: ['TODO']"));
+    const found = [
+      `[${ID}-q-p1-1] option C: unfilled template field(s): text`,
+      `[${ID}-q-p1-3]: unfilled template field(s): tags`,
+      `[${ID}-fc-p1-1]: unfilled template field(s): hint`,
+      `[${ID}-fc-p1-2]: unfilled template field(s): tags`
+    ];
+    const asLive = validate();
+    assert.ok(!asLive.ok, 'a live certification must fail');
+    for (const message of found) assert.ok(asLive.out.includes(message), `live: "${message}" not in\n${asLive.out}`);
+
+    edit(certFile, text => text.replace('"status": "live"', '"status": "planned"'));
+    const asPlanned = validate();
+    assert.ok(asPlanned.ok, asPlanned.out);
+    for (const message of found) assert.ok(asPlanned.out.includes(message), `planned: "${message}" not in\n${asPlanned.out}`);
+
+    fs.writeFileSync(certFile, live);
+    fs.rmSync(flashcards);
   });
 
   check('a live certification with no questions at all is an error', () => {
