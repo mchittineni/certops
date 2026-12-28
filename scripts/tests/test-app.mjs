@@ -507,11 +507,57 @@ await check('the home challenge card keeps an active streak while today is pendi
   dom.click('go-home');
 });
 
+async function waitForDaily() {
+  for (let i = 0; state.loading && i < 50; i++) await tick();
+  assert.ok(!state.loading, 'the daily question packs should finish loading');
+  assert.strictEqual(state.view, 'quiz');
+}
+
+function finishDailyWithCorrectAnswers() {
+  let guard = 0;
+  while (state.view === 'quiz' && guard++ < 20) {
+    const q = state.quiz.questions[state.quiz.currentIndex];
+    dom.change('quiz-option', q.correctAnswers[0]);
+    if (q.type === 'multiple') q.correctAnswers.slice(1).forEach(a => dom.change('quiz-option', a));
+    dom.click('check-answer');
+    if (state.view === 'quiz') dom.click('next-question');
+  }
+  assert.strictEqual(state.view, 'results');
+}
+
+await check('a daily challenge keeps its start day across midnight, even while loading', async () => {
+  const RealDate = Date;
+  let now = new RealDate(2026, 1, 28, 23, 58).getTime();
+  globalThis.Date = class extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  };
+  try {
+    dom.click('start-daily');
+    await waitForDaily();
+    const beforeMidnight = state.quiz.questions.map(q => q.id);
+
+    dom.click('start-daily');
+    now = new RealDate(2026, 2, 1, 0, 2).getTime();
+    await waitForDaily();
+    const questions = state.quiz.questions.map(q => q.id);
+    finishDailyWithCorrectAnswers();
+    const stored = JSON.parse(localStorage.getItem('certops_daily'));
+    assert.ok(stored['2026-02-28'], 'save to the day the challenge started');
+    assert.ok(!stored['2026-03-01'], 'leave the new day open');
+    assert.deepStrictEqual(questions, beforeMidnight, 'loading past midnight must not change the questions');
+    dom.click('go-home');
+    assert.ok(dom.html().includes('Start challenge'));
+    assert.ok(dom.html().includes('1-day streak'));
+  } finally {
+    globalThis.Date = RealDate;
+    localStorage.removeItem('certops_daily');
+  }
+});
+
 await check('daily challenge builds a bounded multi-certification session', async () => {
   dom.click('start-daily');
-  await tick();
-  await tick();
-  assert.strictEqual(state.view, 'quiz');
+  await waitForDaily();
   assert.strictEqual(state.quiz.mode, 'daily');
   assert.ok(state.quiz.questions.length > 0 && state.quiz.questions.length <= 10, `got ${state.quiz.questions.length} questions`);
   const certsUsed = new Set(state.quiz.questions.map(q => q.certId));
@@ -525,21 +571,12 @@ await check('daily challenge builds a bounded multi-certification session', asyn
 await check('the daily challenge is the same set on a repeat visit', async () => {
   const first = state.quiz.questions.map(q => q.id);
   dom.click('start-daily');
-  await tick();
-  await tick();
+  await waitForDaily();
   assert.deepStrictEqual(state.quiz.questions.map(q => q.id), first, 'same day must give the same questions');
 });
 
 await check('completing the daily challenge scores by certification and records a streak', async () => {
-  let guard = 0;
-  while (state.view === 'quiz' && guard++ < 20) {
-    const q = state.quiz.questions[state.quiz.currentIndex];
-    dom.change('quiz-option', q.correctAnswers[0]);
-    if (q.type === 'multiple') q.correctAnswers.slice(1).forEach(a => dom.change('quiz-option', a));
-    dom.click('check-answer');
-    if (state.view === 'quiz') dom.click('next-question');
-  }
-  assert.strictEqual(state.view, 'results');
+  finishDailyWithCorrectAnswers();
   const html = dom.html();
   assert.ok(html.includes('Daily challenge'));
   assert.ok(html.includes('Breakdown by certification'), 'daily results group by certification, not domain');
@@ -552,6 +589,18 @@ await check('completing the daily challenge scores by certification and records 
   const home = dom.html();
   assert.ok(home.includes('day streak'), 'a completed challenge starts the streak');
   assert.ok(home.includes('Replay today'), 'the card switches to replay');
+});
+
+await check('a replay shows its own score without replacing the first daily result', async () => {
+  const first = localStorage.getItem('certops_daily');
+  assert.ok(state.results.correct > 0);
+  dom.click('start-daily');
+  await waitForDaily();
+  dom.click('end-session');
+  assert.strictEqual(state.view, 'results');
+  assert.strictEqual(state.results.correct, 0);
+  assert.strictEqual(localStorage.getItem('certops_daily'), first);
+  dom.click('go-home');
 });
 
 await check('every navigation button has a name that survives the icon-only phone layout', () => {

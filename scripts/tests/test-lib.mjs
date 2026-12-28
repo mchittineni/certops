@@ -195,6 +195,15 @@ await check('a recorded result is readable back for that day only', () => {
   assert.equal(daily.getDailyResult('2026-03-05'), null, 'tomorrow is a fresh challenge');
 });
 
+await check('a higher replay score cannot replace the first result for the day', () => {
+  use(memoryStore());
+  const day = '2026-03-04';
+  daily.recordDailyResult({ correct: 7, total: 10, percentage: 70 }, day);
+  const first = daily.getDailyResult(day);
+  daily.recordDailyResult({ correct: 10, total: 10, percentage: 100 }, day);
+  assert.deepEqual(daily.getDailyResult(day), first);
+});
+
 await check('the streak counts consecutive days back from today and stops at the gap', () => {
   use(memoryStore());
   const today = new Date(2026, 2, 10);

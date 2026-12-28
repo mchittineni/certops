@@ -17,7 +17,8 @@ export const state = {
 
   quiz: {
     cert: null,
-    mode: 'exam',          // exam | practice | quick
+    mode: 'exam',          // exam | practice | quick | daily
+    dailyKey: null,
     difficulty: 'mixed',   // easy | medium | hard | mixed | adaptive
     pool: [],
     questions: [],
