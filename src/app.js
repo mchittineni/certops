@@ -355,10 +355,8 @@ function gradeCard(grade) {
 /* ------------------------------------------------------------------ helpers */
 
 async function ensureContent(certId) {
-  const cached = getCachedCertContent(certId);
-  if (cached) return cached;
   try {
-    const content = await loadCertContent(certId);
+    const content = getCachedCertContent(certId) || await loadCertContent(certId);
     state.error = null;
     return content;
   } catch (err) {

@@ -230,6 +230,39 @@ await check('a chunk that fails to load shows an error view, and recovers on ret
   dom.click('go-home');
 });
 
+await check('a failed load does not hide a cached Question Bank', async () => {
+  const { CONTENT_REGISTRY } = await import('../../src/data/registry.generated.js');
+  const { loadCertContent } = await import('../../src/data/loader.js');
+  const { escapeHtml } = await import('../../src/views/ui.js');
+  const { questions } = await loadCertContent('aws-clf');
+  const title = escapeHtml(questions[0].title);
+  dom.click('open-bank', { certId: 'aws-clf' });
+  await tick();
+  assert.ok(dom.html().includes(title));
+  dom.click('go-home');
+
+  const real = CONTENT_REGISTRY['aws-dva'];
+  try {
+    CONTENT_REGISTRY['aws-dva'] = {
+      questions: [{ path: 'broken', load: async () => { throw new Error('Missing pack'); } }],
+      flashcards: []
+    };
+    dom.click('open-cert', { certId: 'aws-dva' });
+    await tick();
+    assert.ok(dom.html().includes('Missing pack'), 'the new certification failed to load');
+
+    // Use the top navigation directly. Going home would clear the error.
+    dom.click('open-bank');
+    await tick();
+    assert.strictEqual(state.bank.certId, 'aws-clf');
+    assert.ok(dom.html().includes(title), 'the cached question is visible again');
+    assert.strictEqual(state.error, null);
+  } finally {
+    CONTENT_REGISTRY['aws-dva'] = real;
+    dom.click('go-home');
+  }
+});
+
 await check('opening a module lazy-loads content and shows all five difficulty options', async () => {
   dom.click('open-cert', { certId: 'aws-saa' });
   await tick();
