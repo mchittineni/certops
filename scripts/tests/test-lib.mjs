@@ -213,6 +213,18 @@ await check('the streak is 0 with nothing recorded and survives a month boundary
   assert.equal(daily.dailyStreak(new Date(2026, 2, 1)), 3, 'March 1 must count back into February');
 });
 
+await check('a pending daily challenge preserves yesterday’s streak until a full day is missed', () => {
+  use(memoryStore());
+  const today = new Date(2026, 2, 1);
+  for (const key of ['2026-02-28', '2026-02-27', '2026-02-26', '2026-02-24']) {
+    daily.recordDailyResult({ correct: 5, total: 10, percentage: 50 }, key);
+  }
+  assert.equal(daily.dailyStreak(today), 3, 'the pending day keeps the previous streak across a month boundary');
+  assert.equal(daily.dailyStreak(new Date(2026, 2, 2)), 0, 'a full missed day resets the streak');
+  daily.recordDailyResult({ correct: 8, total: 10, percentage: 80 }, '2026-03-01');
+  assert.equal(daily.dailyStreak(today), 4, 'completing today extends it by one');
+});
+
 await check('corrupt daily JSON reads as no result and a 0 streak', () => {
   use(memoryStore({ [KEYS.daily]: 'null}{' }));
   assert.equal(daily.getDailyResult('2026-03-04'), null);
