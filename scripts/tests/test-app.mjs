@@ -659,6 +659,42 @@ await check('quiz keyboard shortcuts answer, check, and navigate', async () => {
   dom.click('go-home');
 });
 
+await check('ArrowRight cannot lock an unanswered adaptive exam question', async () => {
+  dom.click('open-cert', { certId: 'aws-saa' });
+  await tick();
+  dom.click('set-quiz-difficulty', { difficulty: 'adaptive' });
+  dom.click('start-quiz', { mode: 'exam' });
+  await tick();
+  const quiz = state.quiz;
+  const q = quiz.questions[0];
+  for (let i = 0; i < 5; i++) dom.key('ArrowRight');
+  assert.strictEqual(quiz.currentIndex, 0);
+  assert.strictEqual(quiz.questions.length, 1);
+  assert.strictEqual(quiz.locked.size, 0);
+  assert.strictEqual(quiz.results.length, 0);
+  assert.strictEqual(quiz.level, 'medium');
+
+  for (const option of q.correctAnswers) dom.change('quiz-option', option);
+  dom.key('ArrowRight');
+  assert.strictEqual(quiz.currentIndex, 1);
+  assert.ok(quiz.locked.has(q.id));
+  assert.strictEqual(quiz.results[0], true);
+  dom.click('go-home');
+});
+
+await check('ArrowRight can still skip an unanswered question in a normal exam', async () => {
+  dom.click('open-cert', { certId: 'aws-saa' });
+  await tick();
+  dom.click('set-quiz-difficulty', { difficulty: 'mixed' });
+  dom.click('start-quiz', { mode: 'exam' });
+  await tick();
+  dom.key('ArrowRight');
+  assert.strictEqual(state.quiz.currentIndex, 1);
+  dom.key('ArrowLeft');
+  assert.strictEqual(state.quiz.currentIndex, 0);
+  dom.click('go-home');
+});
+
 await check('ArrowRight checks the answer first in a mode that shows feedback', async () => {
   dom.click('open-cert', { certId: 'aws-saa' });
   await tick();

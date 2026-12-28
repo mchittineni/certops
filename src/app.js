@@ -170,6 +170,7 @@ function advance() {
   if (!q) return;
 
   if (isLinear(quiz)) {
+    if (!quiz.answers[q.id]?.length) return;
     quiz.locked.add(q.id);
     quiz.results[quiz.currentIndex] = isCorrect(q, quiz.answers[q.id]);
   }
