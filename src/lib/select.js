@@ -57,15 +57,24 @@ export function countByDifficulty(items) {
 export function sampleWeightedByDomain(pool, cert, count, rng = Math.random) {
   if (!cert || !cert.domains || pool.length <= count) return shuffle(pool, rng).slice(0, count);
 
-  const totalWeight = cert.domains.reduce((s, d) => s + (d.weight || 0), 0) || 1;
-  const byDomain = new Map(cert.domains.map(d => [d.id, shuffle(pool.filter(q => q.domainId === d.id), rng)]));
+  // Largest remainder: allocate whole places first, then break ties in blueprint order.
+  const totalWeight = cert.domains.reduce((s, d) => s + (d.weight || 0), 0);
+  const shares = cert.domains.map(d => {
+    const share = totalWeight ? count * (d.weight || 0) / totalWeight : 0;
+    const quota = Math.floor(share);
+    return { id: d.id, quota, remainder: share - quota };
+  });
+  if (totalWeight) {
+    const remaining = count - shares.reduce((sum, d) => sum + d.quota, 0);
+    const ranked = shares.slice().sort((a, b) => b.remainder - a.remainder);
+    for (const d of ranked.slice(0, remaining)) d.quota++;
+  }
 
   const picked = [];
   const used = new Set();
-  for (const d of cert.domains) {
-    const quota = Math.round(((d.weight || 0) / totalWeight) * count);
+  for (const { id, quota } of shares) {
     let taken = 0;
-    for (const q of byDomain.get(d.id) || []) {
+    for (const q of shuffle(pool.filter(q => q.domainId === id), rng)) {
       if (taken >= quota) break;
       const key = variantKey(q);
       if (used.has(key)) continue;
@@ -75,13 +84,13 @@ export function sampleWeightedByDomain(pool, cert, count, rng = Math.random) {
     }
   }
 
-  // Top up (or trim) to land exactly on `count`.
+  // Top up if a domain ran out of distinct items or the blueprint had no weights.
   if (picked.length < count) {
     const chosen = new Set(picked.map(q => q.id));
     const remainder = distinctFirst(shuffle(pool.filter(q => !chosen.has(q.id)), rng), used);
     picked.push(...remainder.slice(0, count - picked.length));
   }
-  return shuffle(picked.slice(0, count), rng);
+  return shuffle(picked, rng);
 }
 
 /**
