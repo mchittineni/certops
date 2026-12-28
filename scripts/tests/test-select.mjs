@@ -125,10 +125,17 @@ check('recommendedCount never exceeds what the bank holds', () => {
   assert.strictEqual(recommendedCount('exam', 500), 65);
 });
 
-check('domain sampling tops up when rounded quotas underfill the request', () => {
-  // Quotas are rounded per domain, so three domains at 33/33/34 of 10 questions
-  // land on 3+3+3=9. The top-up path has to find the tenth from the remainder,
-  // without repeating anything already picked.
+check('short mixed quizzes preserve the last domain when rounding would overfill', () => {
+  const domains = [25, 25, 15, 15, 20].map((weight, i) => ({ id: 'd' + i, weight }));
+  const pool = domains.flatMap(d => Array.from({ length: 10 }, (_, i) => ({
+    id: d.id + '-' + i, domainId: d.id
+  })));
+  const session = buildSession(pool, { cert: { domains }, count: 10, seed: 7 });
+  const counts = domains.map(d => session.filter(q => q.domainId === d.id).length);
+  assert.deepStrictEqual(counts, [3, 3, 1, 1, 2]);
+});
+
+check('domain sampling gives the remaining place to the largest remainder', () => {
   const domains = [
     { id: 'a', name: 'A', weight: 33 },
     { id: 'b', name: 'B', weight: 33 },
@@ -140,7 +147,8 @@ check('domain sampling tops up when rounded quotas underfill the request', () =>
   }
   const out = sampleWeightedByDomain(pool, { domains }, 10, makeRng(9));
   assert.strictEqual(out.length, 10, 'must land exactly on the requested count');
-  assert.strictEqual(new Set(out.map(q => q.id)).size, 10, 'top-up must not duplicate a question');
+  assert.strictEqual(new Set(out.map(q => q.id)).size, 10);
+  assert.strictEqual(out.filter(q => q.domainId === 'c').length, 4);
 });
 
 check('domain sampling still fills the count when a domain has no content', () => {
