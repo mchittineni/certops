@@ -7,7 +7,7 @@ import {
   isCorrect, recommendedCount
 } from './lib/select.js';
 import { orderForStudy, recordReview, resetDeck, deckStats } from './lib/srs.js';
-import { pickDailyCertIds, buildDailyQuestions, recordDailyResult, DAILY_SIZE } from './lib/daily.js';
+import { todayKey, pickDailyCertIds, buildDailyQuestions, recordDailyResult, DAILY_SIZE } from './lib/daily.js';
 import { quizPool } from './lib/content-quality.js';
 import { captureFocus, restoreFocus, focusTarget, announce } from './lib/focus.js';
 import { recordAttempt, clearHistory } from './lib/progress.js';
@@ -141,6 +141,7 @@ async function startQuiz(mode) {
     ...state.quiz,
     cert,
     mode,
+    dailyKey: null,
     difficulty,
     pool,
     questions,
@@ -232,7 +233,7 @@ function finishQuiz(timeUp = false) {
     passed: results.passed,
     byDifficulty: results.byDifficulty
   });
-  if (results.mode === 'daily') recordDailyResult(results);
+  if (results.mode === 'daily') recordDailyResult(results, quiz.dailyKey);
   state.view = 'results';
   render();
   announce(results.timeoutMessage || '');
@@ -244,6 +245,8 @@ function finishQuiz(timeUp = false) {
  * grow with the size of the catalogue.
  */
 async function startDaily() {
+  // Loading the question packs or answering the quiz can cross midnight.
+  const dailyKey = todayKey();
   const eligible = CERTIFICATIONS
     .filter(c => c.status === 'live' && (CONTENT_MANIFEST[c.id]?.questions.total || 0) > 0)
     .map(c => c.id);
@@ -253,7 +256,7 @@ async function startDaily() {
   state.loading = true;
   render();
 
-  const certIds = pickDailyCertIds(eligible);
+  const certIds = pickDailyCertIds(eligible, dailyKey);
   const loaded = [];
   for (const id of certIds) {
     const content = await ensureContent(id);
@@ -262,7 +265,7 @@ async function startDaily() {
   }
 
   const pool = loaded.flatMap(c => quizPool(c.questions));
-  const questions = buildDailyQuestions(pool);
+  const questions = buildDailyQuestions(pool, dailyKey);
   const certsById = new Map(CERTIFICATIONS.map(c => [c.id, c]));
 
   // Synthetic certification: the results screen groups a daily session by
@@ -289,6 +292,7 @@ async function startDaily() {
     ...state.quiz,
     cert: dailyCert,
     mode: 'daily',
+    dailyKey,
     difficulty: 'mixed',
     pool,
     questions,

@@ -46,6 +46,8 @@ export function getDailyResult(key = todayKey()) {
 export function recordDailyResult(result, key = todayKey()) {
   try {
     const all = JSON.parse(localStorage.getItem(KEY) || '{}');
+    // Replays still get a results screen, but the first score stays on the daily card.
+    if (all[key]) return;
     const correctCount = Number(result?.correct) || 0;
     const totalCount = Number(result?.total) || 0;
     const percentageScore = Number(result?.percentage) || 0;
