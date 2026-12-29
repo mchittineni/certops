@@ -14,6 +14,18 @@ const tick = () => new Promise(r => setTimeout(r, 30));
 let passed = 0;
 const check = async (name, fn) => { await fn(); console.log(`  ok  ${name}`); passed++; };
 
+// Assert the state exposed to assistive technology after the actual filter action rerenders.
+function assertPressed(action, key, expected) {
+  const buttons = dom.appEl.querySelectorAll(`button[data-action="${action}"]`);
+  assert.ok(buttons.length, `no ${action} buttons rendered`);
+  for (const button of buttons) {
+    const selected = button.dataset[key] === expected;
+    assert.strictEqual(button.attrs['aria-pressed'], String(selected), `${action} ${button.dataset[key]} pressed state`);
+    assert.strictEqual(button.attrs.class.split(/\s+/).includes('active'), selected);
+  }
+}
+
+
 await check('landing page renders every section', () => {
   const html = dom.html();
   assert.ok(html.includes('Know it cold before exam day'), 'hero headline');
@@ -66,27 +78,33 @@ await check('all six disciplines appear in the grid with requested iconography',
 await check('discipline filter narrows the catalogue and toggles off', () => {
   dom.click('set-category', { category: 'Kubernetes & Cloud Native' });
   assert.strictEqual(state.category, 'Kubernetes & Cloud Native');
+  assertPressed('set-category', 'category', 'Kubernetes & Cloud Native');
   let html = dom.html();
   assert.ok(html.includes('Certified Kubernetes Administrator'));
   assert.ok(!html.includes('data-cert-id="aws-saa"'), 'AWS SAA is not a Kubernetes certification');
   dom.click('set-category', { category: 'Kubernetes & Cloud Native' });
   assert.strictEqual(state.category, 'all', 'clicking the active discipline clears it');
+  assertPressed('set-category', 'category', 'all');
 });
 
 await check('provider filter narrows the grid', () => {
   dom.click('set-provider', { provider: 'Cloud Native (CNCF)' });
+  assertPressed('set-provider', 'provider', 'Cloud Native (CNCF)');
   assert.ok(dom.html().includes('Certified Kubernetes Administrator'));
   assert.ok(!dom.html().includes('data-cert-id="aws-saa"'));
   dom.click('set-provider', { provider: 'Cloud Native (CNCF)' });
   assert.strictEqual(state.provider, 'all');
+  assertPressed('set-provider', 'provider', 'all');
 });
 
 await check('tier filter narrows the catalogue', () => {
   dom.click('set-tier', { tier: 'foundational' });
+  assertPressed('set-tier', 'tier', 'foundational');
   const html = dom.html();
   assert.ok(html.includes('Azure Fundamentals'), 'AZ-900 is foundational');
   assert.ok(!html.includes('data-cert-id="k8s-cka"'), 'CKA is not foundational');
   dom.click('set-tier', { tier: 'foundational' });
+  assertPressed('set-tier', 'tier', 'all');
 });
 
 await check('clear-filters resets every filter at once', () => {
@@ -268,12 +286,14 @@ await check('opening a module lazy-loads content and shows all five difficulty o
   await tick();
   const html = dom.html();
   assert.strictEqual(state.view, 'cert');
+  assertPressed('set-quiz-difficulty', 'difficulty', 'mixed');
   for (const label of ['Easy', 'Medium', 'Hard', 'Mixed', 'Adaptive']) assert.ok(html.includes(label), `missing ${label}`);
   assert.ok(html.includes('Exam Simulation') && html.includes('Quick Quiz') && html.includes('Flashcards'));
 });
 
 await check('hard filter builds a hard-only exam session', async () => {
   dom.click('set-quiz-difficulty', { difficulty: 'hard' });
+  assertPressed('set-quiz-difficulty', 'difficulty', 'hard');
   dom.click('start-quiz', { mode: 'exam' });
   await tick();
   assert.strictEqual(state.view, 'quiz');
@@ -451,6 +471,7 @@ await check('flashcard deck builds, flips, grades, and tracks mastery', async ()
 
 await check('flashcard difficulty filter narrows the deck', () => {
   dom.click('set-card-difficulty', { difficulty: 'hard' });
+  assertPressed('set-card-difficulty', 'difficulty', 'hard');
   dom.click('start-cards');
   assert.ok(state.cards.deck.length > 0);
   assert.ok(state.cards.deck.every(c => c.difficulty === 'hard'));
@@ -473,6 +494,7 @@ await check('bank filters by certification, difficulty, domain, and search', asy
   assert.ok(dom.html().includes('Question Bank'));
 
   dom.click('set-bank-difficulty', { difficulty: 'hard' });
+  assertPressed('set-bank-difficulty', 'difficulty', 'hard');
   let html = dom.html();
   assert.ok(html.includes('diff-pill diff-hard'));
   assert.ok(!html.includes('diff-pill diff-easy'), 'easy questions should be filtered out');
@@ -480,9 +502,11 @@ await check('bank filters by certification, difficulty, domain, and search', asy
   dom.click('set-bank-difficulty', { difficulty: 'mixed' });
   dom.click('set-bank-domain', { domainId: 'd1' });
   assert.strictEqual(state.bank.domainId, 'd1');
+  assertPressed('set-bank-domain', 'domainId', 'd1');
   assert.ok(dom.html().includes('Describe cloud concepts'));
 
   dom.click('set-bank-domain', { domainId: '' });
+  assertPressed('set-bank-domain', 'domainId', '');
   html = dom.html();
   assert.ok(html.includes('bank-cert-select') && html.includes('<optgroup'), 'certification picker is a grouped select at catalogue scale');
   assert.ok(!/data-action="set-bank-cert"/.test(html), '52 chips would not fit — must be a select');
@@ -930,10 +954,12 @@ await check('a flashcard deck can be scoped by domain, skipped through, and rese
   dom.click('open-flashcards');
   dom.click('set-card-difficulty', { difficulty: 'mixed' });
   dom.click('set-card-domain', { domainId: '' });
+  assertPressed('set-card-domain', 'domainId', '');
   dom.click('start-cards', { dueOnly: '0' });
   const allCardIds = state.cards.deck.map(c => c.id);
   const domainId = state.cards.deck[0].domainId;
   dom.click('set-card-domain', { domainId });
+  assertPressed('set-card-domain', 'domainId', domainId);
   dom.click('start-cards', { dueOnly: '0' });
   assert.ok(state.cards.deck.length > 0);
   assert.ok(state.cards.deck.every(c => c.domainId === domainId), 'a domain-scoped deck must not leak other domains');

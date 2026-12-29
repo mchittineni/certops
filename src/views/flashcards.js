@@ -104,10 +104,10 @@ function renderDeckSummary(state, content, filterCounts, stats) {
         ${difficultyFilter(cards.difficulty, 'set-card-difficulty', filterCounts, { includeAdaptive: false })}
 
         <div class="deck-domain-filter">
-          <button class="filter-chip ${!cards.domainId ? 'active' : ''}" data-action="set-card-domain" data-domain-id="">All domains</button>
+          <button class="filter-chip ${!cards.domainId ? 'active' : ''}" data-action="set-card-domain" data-domain-id="" aria-pressed="${!cards.domainId}">All domains</button>
           ${cert.domains.map(d => {
             const n = content.flashcards.filter(c => c.domainId === d.id).length;
-            return `<button class="filter-chip ${cards.domainId === d.id ? 'active' : ''}" data-action="set-card-domain" data-domain-id="${d.id}" ${n ? '' : 'disabled'}>${escapeHtml(d.name)} (${n})</button>`;
+            return `<button class="filter-chip ${cards.domainId === d.id ? 'active' : ''}" data-action="set-card-domain" data-domain-id="${d.id}" aria-pressed="${cards.domainId === d.id}" ${n ? '' : 'disabled'}>${escapeHtml(d.name)} (${n})</button>`;
           }).join('')}
         </div>
 

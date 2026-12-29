@@ -75,7 +75,7 @@ export function difficultyFilter(active, action, counts = null, { includeAdaptiv
         const empty = count === 0;
         return `
           <button class="diff-chip diff-chip-${opt.id} ${active === opt.id ? 'active' : ''} ${empty ? 'empty' : ''}"
-                  data-action="${action}" data-difficulty="${opt.id}" title="${escapeHtml(opt.blurb)}">
+                  data-action="${action}" data-difficulty="${opt.id}" aria-pressed="${active === opt.id}" title="${escapeHtml(opt.blurb)}">
             ${opt.label}${count !== null ? `<span class="diff-count">${count}</span>` : ''}
           </button>
         `;

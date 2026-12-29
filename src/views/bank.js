@@ -65,10 +65,10 @@ export function renderBank(state, content) {
       </div>
 
       <div class="deck-domain-filter">
-        <button class="filter-chip ${!bank.domainId ? 'active' : ''}" data-action="set-bank-domain" data-domain-id="">All domains</button>
+        <button class="filter-chip ${!bank.domainId ? 'active' : ''}" data-action="set-bank-domain" data-domain-id="" aria-pressed="${!bank.domainId}">All domains</button>
         ${(cert ? cert.domains : []).map(d => {
           const n = content.questions.filter(q => q.domainId === d.id).length;
-          return `<button class="filter-chip ${bank.domainId === d.id ? 'active' : ''}" data-action="set-bank-domain" data-domain-id="${d.id}" ${n ? '' : 'disabled'}>${escapeHtml(d.name)} (${n})</button>`;
+          return `<button class="filter-chip ${bank.domainId === d.id ? 'active' : ''}" data-action="set-bank-domain" data-domain-id="${d.id}" aria-pressed="${bank.domainId === d.id}" ${n ? '' : 'disabled'}>${escapeHtml(d.name)} (${n})</button>`;
         }).join('')}
       </div>
 
