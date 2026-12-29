@@ -136,7 +136,7 @@ function renderCategoryGrid(state, live, planned) {
           const questions = inCat.reduce((s, c) => s + (CONTENT_MANIFEST[c.id]?.questions.total || 0), 0);
           const active = state.category === category;
           return `
-            <button class="category-card ${active ? 'active' : ''} ${inCat.length ? '' : 'empty'}" data-action="set-category" data-category="${escapeHtml(category)}">
+            <button class="category-card ${active ? 'active' : ''} ${inCat.length ? '' : 'empty'}" data-action="set-category" data-category="${escapeHtml(category)}" aria-pressed="${active}">
               <span class="category-emoji">${disciplineIcon(category, { size: 24 })}</span>
               <h3>${escapeHtml(category)}</h3>
               <p>${escapeHtml(blurb)}</p>
@@ -167,14 +167,14 @@ function renderCatalog(state, certs, filtersActive) {
 
       <div class="catalog-toolbar">
         <div class="filter-bar filter-bar-tight">
-          <button class="filter-chip ${state.category === 'all' ? 'active' : ''}" data-action="set-category" data-category="all">All disciplines</button>
+          <button class="filter-chip ${state.category === 'all' ? 'active' : ''}" data-action="set-category" data-category="all" aria-pressed="${state.category === 'all'}">All disciplines</button>
           ${PROVIDERS.filter(p => certsExist(p)).map(p => `
-            <button class="filter-chip ${state.provider === p ? 'active' : ''}" data-action="set-provider" data-provider="${escapeHtml(p)}">${providerIcon(p, { size: 16 })} ${escapeHtml(shortProvider(p))}</button>
+            <button class="filter-chip ${state.provider === p ? 'active' : ''}" data-action="set-provider" data-provider="${escapeHtml(p)}" aria-pressed="${state.provider === p}">${providerIcon(p, { size: 16 })} ${escapeHtml(shortProvider(p))}</button>
           `).join('')}
         </div>
         <div class="catalog-toolbar-right">
           <div class="filter-bar filter-bar-tight">
-            ${TIERS.map(t => `<button class="filter-chip ${state.tier === t ? 'active' : ''}" data-action="set-tier" data-tier="${t}">${TIER_LABEL[t] || t}</button>`).join('')}
+            ${TIERS.map(t => `<button class="filter-chip ${state.tier === t ? 'active' : ''}" data-action="set-tier" data-tier="${t}" aria-pressed="${state.tier === t}">${TIER_LABEL[t] || t}</button>`).join('')}
           </div>
           <input class="bank-search" type="search" placeholder="Search certifications…" value="${escapeHtml(state.certSearch)}" data-role="cert-search" aria-label="Search certifications">
         </div>
