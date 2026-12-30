@@ -10,6 +10,10 @@ progress is tracked by `npm run stats` and in
 
 ## [Unreleased]
 
+### Security
+- `server.js` now listens on `127.0.0.1` by default (set `HOST=0.0.0.0` to open it to your network) and serves only
+  `index.html`, `src/` and `public/`, never dotfiles.
+
 ### Added
 - **Seven certifications go live**, each with 500 questions and 500 flashcards: `azure-az305` (AZ-305), `azure-ai-apps-agents` (AI-103), `aws-soa` (SOA-C03), `aws-aif` (AIF-C01), `cncf-kcna` (KCNA), `cncf-kcsa` (KCSA) and `gcp-cdl` (Cloud Digital Leader). All seven pass `validate`, `audit:filler`, `audit:repeats` (no shared option sets or card backs) and every `audit:distractors` target. The catalogue now has 37 live certifications and 20,014 questions, and 19 of the Top 20 roadmap priorities are live.
 - **`npm run lint:pack`** (`scripts/lint-pack.mjs`) — scores one content pack on its own, before `build:content` has registered it, which is what an author needs while writing and what neither `validate` (whole corpus, schema only) nor `audit:distractors` (whole bank, form only) provides. It fails on generator fingerprints, ids or domains or a difficulty split that departs from the pack's assignment, an option set or scenario repeated inside the pack, an explanation naming an option letter, a strawman distractor, a pack whose key is the single longest or single shortest option outside 8-45% of its items, and a pack whose key averages more than 15 characters longer than its distractors. Works on question and flashcard packs.

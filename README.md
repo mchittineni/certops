@@ -131,6 +131,7 @@ git clone https://github.com/mchittineni/certops.git
 cd certops
 
 node server.js               # http://localhost:3000 — no install, no build step
+                             # this computer only; HOST=0.0.0.0 opens it to your network
 ```
 
 That is not a simplification: the app has **zero runtime dependencies** and runs straight
