@@ -7,6 +7,7 @@
 import { spawn } from 'child_process';
 import assert from 'assert';
 import net from 'net';
+import os from 'os';
 
 let passed = 0;
 async function check(name, fn) {
@@ -78,7 +79,7 @@ try {
 }
 const base = `http://127.0.0.1:${port}`;
 const child = spawn(process.execPath, ['server.js'], {
-  env: { ...process.env, PORT: String(port) },
+  env: { ...process.env, PORT: String(port), HOST: '' },
   stdio: 'ignore'
 });
 
@@ -166,6 +167,33 @@ try {
     assert.equal(res.status, 200);
     assert.equal((await res.text()).length, 0);
     assert.ok(res.headers.get('content-security-policy'));
+  });
+
+  await check('files the app does not need are not served', async () => {
+    for (const target of [
+      '/package.json', '/server.js', '/.git/HEAD', '/.env', '/.gitignore',
+      '/src/../package.json', '/src/%2e%2e/.git/HEAD', '/src/.hidden'
+    ]) {
+      const raw = await rawGet(port, target);
+      assert.match(raw, /^HTTP\/1\.1 404/, `${target}: ${raw.split('\r\n')[0]}`);
+    }
+  });
+
+  await check('public files are served', async () => {
+    for (const target of ['/index.html', '/src/styles/main.css', '/public/_headers']) {
+      assert.equal((await fetch(base + target)).status, 200, target);
+    }
+  });
+
+  await check('the server is not reachable on a network address by default', async () => {
+    const addresses = Object.values(os.networkInterfaces()).flat()
+      .filter(a => a && a.family === 'IPv4' && !a.internal);
+    for (const { address } of addresses) {
+      await assert.rejects(
+        fetch(`http://${address}:${port}/`, { signal: AbortSignal.timeout(1000) }),
+        `reachable on ${address}`
+      );
+    }
   });
 
   console.log(`\n${passed} server checks passed`);

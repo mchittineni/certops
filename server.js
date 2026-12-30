@@ -8,6 +8,16 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PORT = process.env.PORT || 3000;
+// Loopback only by default. Set HOST=0.0.0.0 to test from a phone on the same network.
+const HOST = process.env.HOST || '127.0.0.1';
+
+// The only things the app needs. Everything else in the checkout stays private.
+function isPublic(filePath) {
+  const parts = path.relative(__dirname, filePath).split(path.sep);
+  if (parts.some(part => part.startsWith('.'))) return false;
+  if (parts.length === 1) return parts[0] === 'index.html';
+  return parts[0] === 'src' || parts[0] === 'public';
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -88,8 +98,9 @@ const server = http.createServer((req, res) => {
       return;
     }
 
+    // Check the requested path and, for symlinks, where it really leads.
     fs.stat(realPath, (err, stats) => {
-      if (err || !stats.isFile()) {
+      if (err || !stats.isFile() || !isPublic(filePath) || !isPublic(realPath)) {
         res.writeHead(404, { 'Content-Type': 'text/plain', ...SECURITY_HEADERS });
         res.end('404 Not Found');
         return;
@@ -107,6 +118,6 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`CertOps running at http://localhost:${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`CertOps running at http://localhost:${PORT} (listening on ${HOST})`);
 });
