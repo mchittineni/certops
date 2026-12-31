@@ -89,6 +89,7 @@ progress is tracked by `npm run stats` and in
 - `azure-az305` (Microsoft Certified: Azure Solutions Architect Expert) now has its first **75 questions and 50 flashcards** — question packs 1, 3 and 7 and flashcard packs 1 and 5 — authored against the verified blueprint and passing `npm run lint:pack` with no errors. Items are design recommendations in the exam's own idiom, with distractors that are real Azure services failing for a reason the scenario states. The certification stays `planned` until its bank is complete, so a partial bank never reaches the catalogue. The remaining 15 question packs and 18 flashcard packs are still to author.
 
 ### Fixed
+- Quiz timers now identify time left or time used for screen readers. Timed quizzes announce the 10-, 5-, and 1-minute warnings without announcing every tick (#117).
 - **AWS blueprints checked against every official exam guide** (docs.aws.amazon.com, 2026-09-23).
   - `aws-scs` moves from SCS-C02 to **SCS-C03**, which has six new domains, including separate Detection and Incident Response domains. All 1,000 items were reclassified.
   - `aws-mla` moves to **MLA-C02** (the last English sitting of MLA-C01 is 2026-09-28). Each domain was renamed one-to-one, and the time is now 170 minutes for the beta.
