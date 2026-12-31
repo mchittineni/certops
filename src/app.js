@@ -4,7 +4,7 @@ import { loadCertContent, getCachedCertContent, getCertById } from './data/loade
 import { state, setTheme, stopTimer, setRole } from './state.js';
 import {
   buildSession, filterByDifficulty, drawAdaptive, nextAdaptiveLevel,
-  isCorrect, recommendedCount
+  isCorrect, recommendedCount, sessionMinutes
 } from './lib/select.js';
 import { orderForStudy, recordReview, resetDeck, deckStats } from './lib/srs.js';
 import { todayKey, pickDailyCertIds, buildDailyQuestions, recordDailyResult, DAILY_SIZE } from './lib/daily.js';
@@ -108,13 +108,6 @@ function startTimer() {
       if (!untimed && quiz.timeRemainingSeconds <= 60) box.parentElement.classList.add('urgent');
     }
   }, 1000);
-}
-
-function sessionMinutes(cert, mode, count) {
-  if (mode === 'quick') return Math.max(2, count);
-  if (mode === 'practice') return 0;
-  const perQuestion = cert.defaultTimeMinutes / Math.max(1, recommendedCount('exam', 65));
-  return Math.max(5, Math.round(perQuestion * count));
 }
 
 async function startQuiz(mode) {

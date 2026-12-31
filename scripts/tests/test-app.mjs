@@ -386,6 +386,20 @@ await check('quick quiz locks an answer once checked', async () => {
   assert.ok(!dom.html().includes('Flag for Review'), 'linear sessions hide flagging');
 });
 
+await check('adaptive mode cards promise the session that actually starts', async () => {
+  dom.click('open-cert', { certId: 'aws-saa' });
+  await tick();
+  dom.click('set-quiz-difficulty', { difficulty: 'adaptive' });
+  const cards = dom.html();
+  assert.ok(cards.includes('15 questions · 30 min timer'), 'exam card shows the adaptive length and time');
+  assert.ok(cards.includes('15 questions · untimed'), 'practice card shows the adaptive length');
+  assert.ok(cards.includes('15 questions · 15 min'), 'quick card shows the adaptive length and time');
+  dom.click('start-quiz', { mode: 'exam' });
+  await tick();
+  assert.strictEqual(state.quiz.plannedCount, 15, 'the started session has the card count');
+  assert.strictEqual(state.quiz.timeRemainingSeconds, 30 * 60, 'the started session has the card time');
+});
+
 await check('adaptive mode escalates on correct answers and never repeats a question', async () => {
   dom.click('open-cert', { certId: 'aws-saa' });
   await tick();
