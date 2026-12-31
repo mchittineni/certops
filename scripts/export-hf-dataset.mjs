@@ -16,6 +16,9 @@
  * Publishing is a separate, manual step — see .github/workflows/publish-hf.yml.
  * This script only writes local files and never contacts the network.
  *
+ * Set HF_DATASET_ID to <user>/<dataset> to name the published dataset in the
+ * card's load example. Without it the example loads the exported file.
+ *
  * Run: npm run dataset:export [-- --out <dir>] [-- --only-clean]
  */
 import { mkdirSync, writeFileSync, rmSync } from 'fs';
@@ -27,6 +30,7 @@ const argv = process.argv.slice(2);
 const outDir = argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : 'dist-dataset';
 /** Restrict the export to certifications that pass every distractor target. */
 const onlyClean = argv.includes('--only-clean');
+const datasetId = process.env.HF_DATASET_ID;
 
 const content = await loadAllContent();
 const jsonl = rows => rows.map(r => JSON.stringify(r)).join('\n') + '\n';
@@ -145,6 +149,10 @@ function card() {
     : total < 1e5 ? '10K<n<100K'
     : '100K<n<1M';
 
+  const loadCall = datasetId
+    ? `load_dataset("${datasetId}", "questions", split="train")`
+    : 'load_dataset("json", data_files="questions.jsonl", split="train")';
+
   return `---
 license: cc-by-sa-4.0
 language:
@@ -193,12 +201,12 @@ Source: [CertOps](https://github.com/mchittineni/certops).
 
 \`answer_indices\` holds positions in the \`options\` list, not letters, so the key
 survives shuffling. Most questions have exactly one correct index; \`type\` is
-\`multi\` where more than one applies.
+\`multiple\` where more than one applies.
 
 \`\`\`python
 from datasets import load_dataset
 
-ds = load_dataset("REPLACE_WITH_DATASET_ID", "questions", split="train")
+ds = ${loadCall}
 row = ds[0]
 print(row["question"])
 for i, opt in enumerate(row["options"]):
