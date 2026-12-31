@@ -74,6 +74,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Export dataset
+        env:
+          HF_DATASET_ID: ${{ inputs.dataset_id }}
         run: |
           if [ "${{ inputs.scope }}" = "clean-only" ]; then
             npm run dataset:export --silent -- --only-clean
