@@ -10,7 +10,8 @@ export const state = {
   certSearch: '',
   role: localStorage.getItem(KEYS.role) || null,   // active role path, see data/roles.js
   roleFilter: false,       // when true, the catalogue is narrowed to the active role's path
-  theme: localStorage.getItem(KEYS.theme) || 'light',
+  theme: localStorage.getItem(KEYS.theme)
+    || (globalThis.matchMedia?.('(prefers-color-scheme: dark)')?.matches ? 'dark' : 'light'),
   certId: null,
   loading: false,
   error: null,
