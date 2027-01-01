@@ -21,5 +21,9 @@ updates:
     directory: "/"
     schedule:
       interval: semiannually
+    groups:
+      # CodeQL's init and analyze steps must be the same version.
+      codeql-action:
+        patterns: ["github/codeql-action*"]
     commit-message:
       prefix: "chore(ci)"
