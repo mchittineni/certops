@@ -89,7 +89,7 @@ export function installDomShim() {
     documentElement: { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } },
     getElementById: id => ({ app: appEl, announcer })[id] || null,
     querySelector: selector =>
-      (String(selector).includes('.timer-box') && appEl.innerHTML.includes('timer-box') ? timerBox : null),
+      (selector === '.timer-box [data-clock]' && appEl.innerHTML.includes('data-clock') ? timerBox : null),
     addEventListener(type, fn) { (listeners.document[type] ||= []).push(fn); }
   };
 

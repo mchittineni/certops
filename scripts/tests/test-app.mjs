@@ -26,6 +26,15 @@ function assertPressed(action, key, expected) {
 }
 
 
+function assertTimerLabel(label) {
+  const timer = dom.appEl.querySelector('[role="timer"]');
+  assert.ok(timer, 'the clock has a timer role');
+  assert.strictEqual(timer.attrs['aria-labelledby'], 'quiz-timer-label');
+  assert.ok(dom.html().includes(`class="visually-hidden">${label}</span>`));
+  assert.ok(!('aria-live' in timer.attrs), 'the clock must not announce every tick');
+  assert.ok(dom.appEl.querySelector('[data-clock]'), 'the changing clock is separate from its label');
+}
+
 await check('landing page renders every section', () => {
   const html = dom.html();
   assert.ok(html.includes('Know it cold before exam day'), 'hero headline');
@@ -375,6 +384,17 @@ await check('quick quiz locks an answer once checked', async () => {
   await tick();
   assert.strictEqual(state.quiz.mode, 'quick');
   assert.ok(state.quiz.questions.length <= 10, 'quick quiz is capped at 10 questions');
+  assertTimerLabel('Time left');
+  document.getElementById('announcer').textContent = '';
+  dom.advanceSeconds(1);
+  assert.strictEqual(dom.announced(), '', 'do not warn about a limit the quiz starts at or below');
+  assert.ok(state.quiz.timeRemainingSeconds > 300, 'the fixture has enough questions for a five-minute warning');
+  state.quiz.timeRemainingSeconds = 298;
+  dom.advanceSeconds(1);
+  assert.strictEqual(dom.announced(), 'Less than 5 minutes left', 'crossing a threshold must work without equality');
+  document.getElementById('announcer').textContent = '';
+  dom.advanceSeconds(1);
+  assert.strictEqual(dom.announced(), '');
   const q = state.quiz.questions[0];
   const wrong = q.options.find(o => !q.correctAnswers.includes(o.id)).id;
   dom.change('quiz-option', wrong);
@@ -384,6 +404,39 @@ await check('quick quiz locks an answer once checked', async () => {
   assert.deepStrictEqual(state.quiz.answers[q.id], [wrong], 'locked answers cannot be changed');
   assert.strictEqual(state.quiz.results[0], false);
   assert.ok(!dom.html().includes('Flag for Review'), 'linear sessions hide flagging');
+  dom.click('open-bank', { certId: 'k8s-cka' });
+  await tick();
+  state.quiz.timeRemainingSeconds = 59;
+  document.getElementById('announcer').textContent = '';
+  dom.advanceSeconds(1);
+  assert.strictEqual(dom.announced(), '', 'do not announce a clock that is not on screen');
+});
+
+await check('a new session clears the previous timer warning', async () => {
+  dom.click('open-cert', { certId: 'k8s-cka' });
+  await tick();
+  dom.click('start-quiz', { mode: 'quick' });
+  await tick();
+  dom.advanceSeconds(state.quiz.timeRemainingSeconds - 300);
+  assert.strictEqual(dom.announced(), '5 minutes left');
+  dom.click('start-daily');
+  await waitForDaily();
+  assert.strictEqual(state.quiz.mode, 'daily');
+  assert.strictEqual(dom.announced(), '');
+});
+
+await check('adaptive mode cards promise the session that actually starts', async () => {
+  dom.click('open-cert', { certId: 'aws-saa' });
+  await tick();
+  dom.click('set-quiz-difficulty', { difficulty: 'adaptive' });
+  const cards = dom.html();
+  assert.ok(cards.includes('15 questions · 30 min timer'), 'exam card shows the adaptive length and time');
+  assert.ok(cards.includes('15 questions · untimed'), 'practice card shows the adaptive length');
+  assert.ok(cards.includes('15 questions · 15 min'), 'quick card shows the adaptive length and time');
+  dom.click('start-quiz', { mode: 'exam' });
+  await tick();
+  assert.strictEqual(state.quiz.plannedCount, 15, 'the started session has the card count');
+  assert.strictEqual(state.quiz.timeRemainingSeconds, 30 * 60, 'the started session has the card time');
 });
 
 await check('adaptive mode escalates on correct answers and never repeats a question', async () => {
@@ -590,6 +643,11 @@ await check('daily challenge builds a bounded multi-certification session', asyn
   assert.ok(html.includes('DAILY CHALLENGE'));
   assert.ok(html.includes('from-cert'), 'each question shows which certification it came from');
   assert.ok(!html.includes('Flag for Review'), 'daily sessions are linear');
+  assertTimerLabel('Time used');
+  document.getElementById('announcer').textContent = '';
+  dom.advanceSeconds(601);
+  assert.strictEqual(state.quiz.elapsedSeconds, 601);
+  assert.strictEqual(dom.announced(), '', 'daily mode must not announce countdown warnings');
 });
 
 await check('the daily challenge is the same set on a repeat visit', async () => {
@@ -661,12 +719,27 @@ await check('the exam clock ticks down, turns urgent in the last minute, and aut
   await tick();
   const quiz = state.quiz;
   assert.ok(quiz.timeRemainingSeconds > 0, 'exam mode must be timed');
-  assert.ok(dom.html().includes('timer-box'), 'the clock has to be on screen');
+  assertTimerLabel('Time left');
 
   dom.advanceSeconds(1);
   assert.strictEqual(quiz.elapsedSeconds, 1);
   assert.match(dom.timerBox.textContent, /^\d{2,3}:\d\d$/, 'the clock renders as mm:ss (three-digit minutes on exams of 100 minutes or more)');
   assert.ok(!dom.timerBox.parentElement.classes.has('urgent'), 'not urgent with minutes left');
+
+  const region = document.getElementById('announcer');
+  for (const [limit, message] of [[600, '10 minutes left'], [300, '5 minutes left'], [60, '1 minute left']]) {
+    region.textContent = '';
+    dom.advanceSeconds(quiz.timeRemainingSeconds - limit - 1);
+    assert.strictEqual(dom.announced(), '', 'no warning before the threshold');
+    dom.advanceSeconds(1);
+    assert.strictEqual(dom.announced(), message);
+    region.textContent = '';
+    dom.click('toggle-theme');
+    assertTimerLabel('Time left');
+    dom.advanceSeconds(2);
+    assert.strictEqual(dom.announced(), '', 'no repeated warning, even after rerendering');
+  }
+  dom.click('toggle-theme');
 
   // Run down to 45 seconds remaining: the last minute must read as urgent.
   dom.advanceSeconds(quiz.timeRemainingSeconds - 45);
@@ -719,8 +792,11 @@ await check('practice mode counts up and never expires', async () => {
   dom.click('set-quiz-difficulty', { difficulty: 'mixed' });
   dom.click('start-quiz', { mode: 'practice' });
   await tick();
-  dom.advanceSeconds(120);
-  assert.strictEqual(state.quiz.elapsedSeconds, 120);
+  assertTimerLabel('Time used');
+  document.getElementById('announcer').textContent = '';
+  dom.advanceSeconds(601);
+  assert.strictEqual(state.quiz.elapsedSeconds, 601);
+  assert.strictEqual(dom.announced(), '', 'practice mode must not announce countdown warnings');
   assert.strictEqual(state.quiz.timeRemainingSeconds, 0, 'untimed mode has nothing to count down');
   assert.strictEqual(state.view, 'quiz', 'practice mode must never auto-submit');
   assert.ok(!dom.timerBox.parentElement.classes.has('urgent') || true);
