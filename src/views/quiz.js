@@ -60,8 +60,8 @@ export function renderQuiz(state) {
               ? `<span class="level-chip level-${quiz.level}" title="Adaptive difficulty level">${icon.brain} ${quiz.level}</span>`
               : difficultyPill(q.difficulty)}
           </div>
-          <div class="timer-box ${untimed ? 'practice' : ''} ${lowTime ? 'urgent' : ''}">
-            ${icon.clock}<span>${clock}</span>
+          <div class="timer-box ${untimed ? 'practice' : ''} ${lowTime ? 'urgent' : ''}" role="timer" aria-labelledby="quiz-timer-label">
+            ${icon.clock}<span id="quiz-timer-label" class="visually-hidden">${untimed ? 'Time used' : 'Time left'}</span><span data-clock>${clock}</span>
           </div>
         </div>
 

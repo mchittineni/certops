@@ -89,20 +89,28 @@ function render() {
 /* ------------------------------------------------------------- quiz engine */
 
 function startTimer() {
+  announce('');
   stopTimer();
+  let previousRemaining = state.quiz.timeRemainingSeconds;
   state.quiz.timerInterval = setInterval(() => {
     const quiz = state.quiz;
     quiz.elapsedSeconds++;
-    if (quiz.mode !== 'practice' && quiz.mode !== 'daily') {
+    const untimed = quiz.mode === 'practice' || quiz.mode === 'daily';
+    const box = document.querySelector('.timer-box [data-clock]');
+    if (!untimed) {
       quiz.timeRemainingSeconds--;
       if (quiz.timeRemainingSeconds <= 0) {
         finishQuiz(true);
         return;
       }
+      const warning = [60, 300, 600].find(seconds => previousRemaining > seconds && quiz.timeRemainingSeconds <= seconds);
+      if (warning && box) {
+        const prefix = quiz.timeRemainingSeconds < warning ? 'Less than ' : '';
+        announce(`${prefix}${warning / 60} minute${warning === 60 ? '' : 's'} left`);
+      }
+      previousRemaining = Math.min(previousRemaining, quiz.timeRemainingSeconds);
     }
-    const box = document.querySelector('.timer-box span');
     if (box) {
-      const untimed = quiz.mode === 'practice' || quiz.mode === 'daily';
       const t = untimed ? quiz.elapsedSeconds : quiz.timeRemainingSeconds;
       box.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
       if (!untimed && quiz.timeRemainingSeconds <= 60) box.parentElement.classList.add('urgent');
