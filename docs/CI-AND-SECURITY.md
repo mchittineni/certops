@@ -9,9 +9,14 @@ is no server to compromise at runtime, so the attack surface is the **supply cha
 | Workflow | Trigger | What it gates |
 |---|---|---|
 | `.github/workflows/ci.yml` | push / PR to `main` | Content index is in sync, content validates, distractor quality has not regressed, tests pass on Node 24 + 26, coverage thresholds hold, production build succeeds |
-| `.github/workflows/security.yml` | push / PR / weekly cron | CodeQL, dependency review, `npm audit` |
+| `.github/workflows/security.yml` | push / PR / weekly cron | CodeQL (JavaScript/TypeScript and GitHub Actions), dependency review, `npm audit` |
 | `.github/workflows/deploy.yml` | push to `main` | Validates + tests, then builds and publishes to GitHub Pages |
 | `.github/workflows/publish-hf.yml` | manual only | Validates, reports distractor quality, exports and publishes the dataset to Hugging Face |
+
+CodeQL runs as one job named `CodeQL` (the required check on `main`) and scans both
+languages in the same initialization step: `javascript-typescript` for the app and
+`actions` for the workflow files in `.github/workflows/`. The workflow scan flags
+unsafe use of inputs, permissions that are too wide, and actions that are not pinned.
 
 ### The drift gate
 
