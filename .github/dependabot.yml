@@ -13,6 +13,13 @@ updates:
       dev-tooling:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+      # Major updates stay apart, so a breaking one does not hold up the rest.
+      dev-tooling-major:
+        patterns: ["*"]
+        update-types: [major]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
     commit-message:
       prefix: "chore(deps)"
 
@@ -22,8 +29,10 @@ updates:
     schedule:
       interval: semiannually
     groups:
-      # CodeQL's init and analyze steps must be the same version.
-      codeql-action:
-        patterns: ["github/codeql-action*"]
+      actions:
+        patterns: ["*"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
     commit-message:
       prefix: "chore(ci)"
