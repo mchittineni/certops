@@ -6,13 +6,19 @@ updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       dev-tooling:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+      # Major updates stay apart, so a breaking one does not hold up the rest.
+      dev-tooling-major:
+        patterns: ["*"]
+        update-types: [major]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
     commit-message:
       prefix: "chore(deps)"
 
@@ -21,5 +27,11 @@ updates:
     directory: "/"
     schedule:
       interval: semiannually
+    groups:
+      actions:
+        patterns: ["*"]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
     commit-message:
       prefix: "chore(ci)"
