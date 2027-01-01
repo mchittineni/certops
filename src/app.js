@@ -4,7 +4,7 @@ import { loadCertContent, getCachedCertContent, getCertById } from './data/loade
 import { state, setTheme, stopTimer, setRole } from './state.js';
 import {
   buildSession, filterByDifficulty, drawAdaptive, nextAdaptiveLevel,
-  isCorrect, recommendedCount
+  isCorrect, recommendedCount, sessionMinutes
 } from './lib/select.js';
 import { orderForStudy, recordReview, resetDeck, deckStats } from './lib/srs.js';
 import { todayKey, pickDailyCertIds, buildDailyQuestions, recordDailyResult, DAILY_SIZE } from './lib/daily.js';
@@ -89,32 +89,33 @@ function render() {
 /* ------------------------------------------------------------- quiz engine */
 
 function startTimer() {
+  announce('');
   stopTimer();
+  let previousRemaining = state.quiz.timeRemainingSeconds;
   state.quiz.timerInterval = setInterval(() => {
     const quiz = state.quiz;
     quiz.elapsedSeconds++;
-    if (quiz.mode !== 'practice' && quiz.mode !== 'daily') {
+    const untimed = quiz.mode === 'practice' || quiz.mode === 'daily';
+    const box = document.querySelector('.timer-box [data-clock]');
+    if (!untimed) {
       quiz.timeRemainingSeconds--;
       if (quiz.timeRemainingSeconds <= 0) {
         finishQuiz(true);
         return;
       }
+      const warning = [60, 300, 600].find(seconds => previousRemaining > seconds && quiz.timeRemainingSeconds <= seconds);
+      if (warning && box) {
+        const prefix = quiz.timeRemainingSeconds < warning ? 'Less than ' : '';
+        announce(`${prefix}${warning / 60} minute${warning === 60 ? '' : 's'} left`);
+      }
+      previousRemaining = Math.min(previousRemaining, quiz.timeRemainingSeconds);
     }
-    const box = document.querySelector('.timer-box span');
     if (box) {
-      const untimed = quiz.mode === 'practice' || quiz.mode === 'daily';
       const t = untimed ? quiz.elapsedSeconds : quiz.timeRemainingSeconds;
       box.textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
       if (!untimed && quiz.timeRemainingSeconds <= 60) box.parentElement.classList.add('urgent');
     }
   }, 1000);
-}
-
-function sessionMinutes(cert, mode, count) {
-  if (mode === 'quick') return Math.max(2, count);
-  if (mode === 'practice') return 0;
-  const perQuestion = cert.defaultTimeMinutes / Math.max(1, recommendedCount('exam', 65));
-  return Math.max(5, Math.round(perQuestion * count));
 }
 
 async function startQuiz(mode) {
