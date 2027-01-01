@@ -170,9 +170,16 @@ for (const id of certIds) {
   totalFlashcards += manifest[id].flashcards.total;
 }
 
+const liveCertifications = blueprints.filter(c => c.status === 'live');
+const liveTotals = {
+  questions: liveCertifications.reduce((sum, c) => sum + manifest[c.id].questions.total, 0),
+  flashcards: liveCertifications.reduce((sum, c) => sum + manifest[c.id].flashcards.total, 0),
+  certifications: liveCertifications.length
+};
+
 fs.writeFileSync(path.join(DATA_DIR, 'manifest.generated.js'), `${banner()}export const CONTENT_MANIFEST = ${JSON.stringify(manifest, null, 2)};
 
-export const CONTENT_TOTALS = ${JSON.stringify({ questions: totalQuestions, flashcards: totalFlashcards, certifications: certIds.length }, null, 2)};
+export const CONTENT_TOTALS = ${JSON.stringify(liveTotals, null, 2)};
 `);
 
 console.log(`content index built: ${certIds.length} certifications · ${totalQuestions} questions · ${totalFlashcards} flashcards`);

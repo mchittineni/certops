@@ -119,4 +119,21 @@ await check('every real registry entry is shaped the way the loader expects', ()
   }
 });
 
+await check('home page totals count only live certifications', async () => {
+  const fs = await import('node:fs');
+  const { CONTENT_MANIFEST, CONTENT_TOTALS } = await import('../../src/data/manifest.generated.js');
+  const dir = new URL('../../src/data/certs/', import.meta.url);
+  const expected = { questions: 0, flashcards: 0, certifications: 0 };
+  for (const id of fs.readdirSync(dir)) {
+    const file = new URL(id + '/cert.js', dir);
+    if (!fs.existsSync(file)) continue;
+    const { default: cert } = await import(file.href);
+    if (cert.status !== 'live') continue;
+    expected.certifications++;
+    expected.questions += CONTENT_MANIFEST[id].questions.total;
+    expected.flashcards += CONTENT_MANIFEST[id].flashcards.total;
+  }
+  assert.deepStrictEqual(CONTENT_TOTALS, expected);
+});
+
 console.log(`\n${passed} loader checks passed`);

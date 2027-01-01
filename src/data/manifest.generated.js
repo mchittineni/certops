@@ -2800,7 +2800,7 @@ export const CONTENT_MANIFEST = {
 };
 
 export const CONTENT_TOTALS = {
-  "questions": 20034,
-  "flashcards": 20014,
-  "certifications": 95
+  "questions": 18520,
+  "flashcards": 18500,
+  "certifications": 37
 };
