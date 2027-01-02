@@ -393,11 +393,17 @@ async function openFlashcards() {
 }
 
 async function openBank(certId) {
-  const fallback = state.bank.certId || state.certId || CERTIFICATIONS[0].id;
+  const defaultCert = CERTIFICATIONS.find(c => c.status === 'live') || CERTIFICATIONS[0];
+  const fallback = state.bank.certId || state.certId || defaultCert.id;
   const candidate = certId || fallback;
-  const target = CERTIFICATIONS.some(c => c.id === candidate) ? candidate : CERTIFICATIONS[0].id;
+  const target = CERTIFICATIONS.some(c => c.id === candidate) ? candidate : defaultCert.id;
   state.view = 'bank';
-  state.bank = { ...state.bank, certId: target, page: 0 };
+  state.bank = {
+    ...state.bank,
+    certId: target,
+    domainId: state.bank.certId === target ? state.bank.domainId : null,
+    page: 0
+  };
   render();
   if (await ensureContent(target)) render();
 }

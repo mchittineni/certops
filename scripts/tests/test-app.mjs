@@ -1037,6 +1037,40 @@ await check('the bank certification picker switches banks through the select', a
   assert.strictEqual(state.bank.certId, 'gcp-ace', 'an unknown input role must be ignored');
 });
 
+await check('the bank defaults to a live certification and clears domains when switching', async () => {
+  const saved = { ...state.bank };
+  const savedCert = state.certId;
+  const firstLive = CERTIFICATIONS.find(c => c.status === 'live');
+  state.certId = null;
+  state.bank = { certId: null, difficulty: 'mixed', domainId: null, search: '', page: 0, perPage: 25 };
+  dom.click('go-home');
+  dom.click('open-bank');
+  await tick();
+  assert.strictEqual(state.bank.certId, firstLive.id);
+  assert.ok(dom.appEl.querySelectorAll('details').length > 0, 'the default bank shows questions');
+
+  dom.click('open-bank', { certId: 'aws-clf' });
+  await tick();
+  dom.click('set-bank-domain', { domainId: 'd1' });
+  dom.click('open-bank');
+  await tick();
+  assert.strictEqual(state.bank.domainId, 'd1', 'reopening the same bank keeps its domain');
+  dom.change('bank-cert', 'aws-saa');
+  await tick();
+  assert.strictEqual(state.bank.certId, 'aws-saa');
+  assert.strictEqual(state.bank.domainId, null);
+  assertPressed('set-bank-domain', 'domainId', '');
+  assert.ok(dom.appEl.querySelectorAll('details').length > 0, 'the switched bank shows questions');
+
+  dom.click('set-bank-domain', { domainId: 'd1' });
+  dom.click('open-bank', { certId: 'unknown-certification' });
+  await tick();
+  assert.strictEqual(state.bank.certId, firstLive.id);
+  assert.strictEqual(state.bank.domainId, null);
+  state.bank = saved;
+  state.certId = savedCert;
+});
+
 await check('the catalogue search box narrows the certification grid', () => {
   dom.click('go-home');
   dom.input('cert-search', 'kubernetes');
